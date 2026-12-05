@@ -50,51 +50,71 @@ export function LoginPage() {
   }
 
   return (
-    <div className="authwrap">
-      <div className="brand" style={{ justifyContent: 'center', marginBottom: 8 }}>
-        <img src={LINA.ola} alt="" width={64} />
-        <span>Lina · Onboarding</span>
+    <div className="landing">
+      <div className="landing__top">
+        <div className="brand">
+          <img src={LINA.rosto} alt="" />
+          <span>Lina <small>onboarding</small></span>
+        </div>
+        <div className="topbar__actions">
+          <Switchers />
+        </div>
       </div>
-      <div className="row" style={{ justifyContent: 'center', margin: '0 0 16px' }}>
-        <Switchers />
-      </div>
-      <div className="card demo-quick">
-        <h1 style={{ fontSize: 22, marginTop: 0 }}>{t('auth.demoTitle')}</h1>
-        <button className="btn" type="button" disabled={busy} style={{ width: '100%', marginBottom: 10 }} onClick={() => enterDemo('investidor')}>
-          {t('auth.demoInvestor')}
-        </button>
-        <button className="ghost" type="button" disabled={busy} style={{ width: '100%' }} onClick={() => enterDemo('analista')}>
-          {t('auth.demoAnalyst')}
-        </button>
-        <p className="why" style={{ marginTop: 12 }}>{t('auth.demoHint')}</p>
-      </div>
-      <div className="card" style={{ marginTop: 16 }}>
-        <h2 style={{ fontSize: 18, marginTop: 0 }}>{t('auth.loginTitle')}</h2>
-        <form onSubmit={submit}>
-          <div className="f">
-            <label htmlFor="email">{t('auth.email')}</label>
-            <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+
+      <div className="landing__grid">
+        <div>
+          <h1>{t('landing.title')}</h1>
+          <p className="landing__lede">{t('landing.lede')}</p>
+
+          <div className="entry">
+            <button type="button" className="primary" disabled={busy} onClick={() => enterDemo('investidor')}>
+              <b>{t('landing.investorTitle')}</b>
+              <span>{t('landing.investorDesc')}</span>
+            </button>
+            <button type="button" disabled={busy} onClick={() => enterDemo('analista')}>
+              <b>{t('landing.analystTitle')}</b>
+              <span>{t('landing.analystDesc')}</span>
+            </button>
           </div>
-          <div className="f">
-            <label htmlFor="password">{t('auth.password')}</label>
-            <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-          </div>
-          {err && <p className="err">{err}</p>}
-          <button className="btn" type="submit" disabled={busy} style={{ width: '100%' }}>
-            {t('auth.submitLogin')}
-          </button>
-        </form>
-        <p className="why" style={{ marginTop: 12 }}>
-          {t('auth.toRegister')} <Link to="/register">→</Link>
-        </p>
-        <div className="demo-box">
-          <b>{t('auth.demo')}</b>
-          <div>
-            <code>analista@glina.demo</code> · <code>glina123</code>
-          </div>
-          <div>
-            <code>marina@exemplo.teste</code> · <code>glina123</code>
-          </div>
+          <p className="landing__hint">{t('landing.hint')}</p>
+          {err && <p className="err" role="alert">{err}</p>}
+
+          <details className="manual">
+            <summary>{t('landing.manual')}</summary>
+            <form onSubmit={submit} className="card">
+              <div className="f">
+                <label htmlFor="email">{t('auth.email')}</label>
+                <input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+              </div>
+              <div className="f">
+                <label htmlFor="password">{t('auth.password')}</label>
+                <input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+              </div>
+              <button className="btn" type="submit" disabled={busy}>
+                {t('auth.submitLogin')}
+              </button>
+              <p className="why" style={{ marginTop: 14 }}>
+                {t('auth.toRegister')} <Link to="/register">{t('auth.registerTitle')}</Link>
+              </p>
+              <div className="demo-box">
+                <b>{t('auth.demo')}</b>
+                <div>
+                  <code>analista@glina.demo</code> / <code>glina123</code>
+                </div>
+                <div>
+                  <code>marina@exemplo.teste</code> / <code>glina123</code>
+                </div>
+              </div>
+            </form>
+          </details>
+        </div>
+
+        <div className="landing__art" aria-hidden="true">
+          <img src={LINA.ola} alt="" />
+          <p className="landing__quote">
+            {t('landing.quote')}
+            <small>{t('landing.quoteBy')}</small>
+          </p>
         </div>
       </div>
     </div>
