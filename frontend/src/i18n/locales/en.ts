@@ -134,6 +134,8 @@ export default {
     mismatchUse: 'Use the address from the proof',
     confirmId: 'I confirm the data read from the identity is correct',
     confirmAddr: 'I confirm the address read from the proof is correct',
+    confirmLocked: 'Available after you resubmit the proof of address (button above).',
+    confirmResendFirst: 'Before continuing, resubmit the proof of address: we could not read the first version.',
     confirmError: 'Confirm both readings above. If something is wrong, go back and resubmit the document.',
     failUnreadable: 'We couldn’t read the address. Please resubmit a complete proof of address.',
   },

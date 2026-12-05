@@ -134,6 +134,8 @@ export default {
     mismatchUse: 'Usar la dirección del comprobante',
     confirmId: 'Confirmo que los datos leídos de la identidad son correctos',
     confirmAddr: 'Confirmo que la dirección leída del comprobante es correcta',
+    confirmLocked: 'Disponible después de reenviar el comprobante (botón de arriba).',
+    confirmResendFirst: 'Antes de continuar, reenvía el comprobante de domicilio: no pudimos leer la primera versión.',
     confirmError: 'Confirma las dos lecturas de arriba. Si algo está mal, vuelve y reenvía el documento.',
     failUnreadable: 'No pudimos leer la dirección. Reenvía un comprobante completo.',
   },
