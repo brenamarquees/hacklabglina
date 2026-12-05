@@ -63,7 +63,7 @@ Os três **perfis TESTE** da demo cobrem os caminhos que o guia pede:
 
 ### Decisões de UX baseadas em evidências (não em gosto)
 
-**Formato escolhido: formulário conversacional híbrido.** A Lina faz a pergunta, os campos aparecem agrupados dentro de um cartão, cada resposta vira um balão com **"Alterar"**, e a lista lateral de etapas e a revisão final continuam sempre visíveis. Não é um chat de texto livre.
+**Formato escolhido: assistente conversacional guiado (padrão Nanda/Enem, Maya/Lemonade), com as proteções de um bom formulário.** A Lina faz cada pergunta numa fala, e **os campos e botões ficam dentro da própria fala**. Os perfis de teste aparecem como respostas rápidas. As etapas mais longas foram divididas em duas falas (dados pessoais e declarações), cada resposta vira um balão da pessoa com **"Alterar"**, e a Lina "digita" brevemente antes da próxima pergunta. A lista lateral de etapas e a revisão final em tabela continuam sempre visíveis, e nunca se digita texto livre.
 
 | Decisão | Evidência | Fonte |
 |---|---|---|
