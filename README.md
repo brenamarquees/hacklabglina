@@ -52,6 +52,8 @@ Os três **perfis TESTE** da demo cobrem os caminhos que o guia pede:
 ## 2. A solução
 
 ### Para o investidor (7 etapas, meta: até 5 minutos de tempo ativo)
+
+> **Nota:** são 8 telas no total: a tela de boas-vindas (escolha do perfil) mais as 7 etapas abaixo. É a mesma contagem da lista de etapas que aparece ao lado do cadastro.
 1. **Dados pessoais**: nome, CPF (dígitos verificadores), data de nascimento (18 anos ou mais) e e-mail (só formato, sem prova de titularidade, e isso é dito ao usuário).
 2. **Endereço**: CEP com máscara, rua e número (precisam bater com o comprovante).
 3. **Documentos**: identidade e comprovante (PDF/JPG/PNG até 5 MB).
