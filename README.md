@@ -158,7 +158,7 @@ A automação **confere e organiza**, e a pessoa **decide**. A automação nunca
 
 **Teste automatizado de ponta a ponta (Playwright)**, rodado a cada mudança de interface, em 1280 px e 390 px (celular): perfil por resposta rápida → CPF inválido (erro dentro da fala) → correção → endereço → documentos → comprovante ilegível → reenvio (v2) → confirmações → declarações em duas falas → revisão → "Alterar E-mail" (abre a fala certa) → envio → analista. Resultado: fluxo completo, **0 erros de JavaScript**.
 
-**Ainda não realizado:** o teste com **3 pessoas de fora da equipe** sem conhecimento financeiro, exigido pelo enunciado. Não foi feito por limitação de tempo e **não inventamos resultados**. O roteiro está pronto em `docs/roteiro-pitch-e-testes.md` (cronometrar o tempo ativo, perguntar "o que acontece agora com seu cadastro?" e registrar onde a pessoa travou). Os voluntários usariam só os perfis TESTE, sem dados próprios. É o primeiro passo depois do hackathon.
+**Ainda não realizado:** o teste com **3 pessoas de fora da equipe** sem conhecimento financeiro, exigido pelo enunciado. Não foi feito por limitação de tempo e **não inventamos resultados**. O protocolo e as métricas estão em `docs/protocolo-de-teste.md`, com um formulário anônimo já publicado (tempo ativo, onde a pessoa travou, compreensão do processo, SEQ e UMUX-Lite). Os voluntários usariam só os perfis TESTE, sem dados próprios. É o primeiro passo depois do hackathon.
 
 ## 6. Limitações (com honestidade)
 - **OCR, API de verificação e classificação são simulados** (determinísticos, por perfil TESTE). Não há leitura real de imagem nem consulta a bases externas.
@@ -247,7 +247,13 @@ As demais dependências transitivas são MIT, ISC, BSD ou Apache-2.0. **Observa�
 **Código da equipe:** autoria da equipe, submetido nos termos do Edital nº 01/2026 – Hacklab Glina (item 13: cessão ou licença à Glina). Por isso **não** aplicamos licença aberta ao código próprio.
 
 ## 10. Uso de inteligência artificial
-`PREENCHER COM A DECLARAÇÃO DA EQUIPE (ver texto sugerido em docs/pagina-do-projeto.md)`
+Usamos IA generativa como ferramenta de apoio, com revisão e decisão da equipe em cada etapa.
+
+- **Claude (Anthropic)**: apoio na refatoração do frontend (redesenho visual e fluxo em formato de assistente), no acesso de demonstração em um clique, na configuração de deploy (`render.yaml`), na revisão de segurança da configuração, na redação do README e da documentação, na pesquisa de referências de UX e na análise do edital e do enunciado.
+
+**Decisões da equipe:** escolha do desafio; MVP inicial (frontend, backend e regras de negócio); adoção do fluxo em formato de assistente inspirado no Enem/Inep; exigência de que cada escolha de UX tivesse base em pesquisa de mercado; definição do que é automático e do que é decisão humana; teste interno e correções a partir dele; decisão de não inventar resultados de teste.
+
+Todo o código foi executado e testado pela equipe (testes documentados na seção 5). As imagens da Lina vêm do kit oficial do evento.
 
 ## 11. Referências consultadas (28/10/2026, via guia do desafio)
 - W3C WAI · Formulários acessíveis — https://www.w3.org/WAI/tutorials/forms/
