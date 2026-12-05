@@ -7,7 +7,7 @@
 
 🔗 **Demo:** **https://lina-onboarding.onrender.com** → botão **"Entrar como investidor"** ou **"Entrar como analista"** (um clique, sem cadastro e sem dados reais)
 🔗 **Versão estática (plano B, sem servidor):** https://brenamarquees.github.io/hacklabglina/ (se ainda não abrir, o Pages está sendo ativado)
-🎬 **Pitch (3 min):** `COLOCAR_LINK_DO_VIDEO`
+🎬 **Pitch (3 min):** https://youtu.be/G6-gANA2H0g
 
 > 🔒 **Tudo aqui é FICTÍCIO.** Perfis TESTE inventados, documentos simulados e nenhum dado real de pessoas. Não envie documentos reais. Nada aqui é recomendação de investimento, e o software não substitui o processo de compliance nem a decisão humana.
 
