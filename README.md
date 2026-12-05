@@ -158,7 +158,33 @@ A automação **confere e organiza**, e a pessoa **decide**. A automação nunca
 
 **Teste automatizado de ponta a ponta (Playwright)**, rodado a cada mudança de interface, em 1280 px e 390 px (celular): perfil por resposta rápida → CPF inválido (erro dentro da fala) → correção → endereço → documentos → comprovante ilegível → reenvio (v2) → confirmações → declarações em duas falas → revisão → "Alterar E-mail" (abre a fala certa) → envio → analista. Resultado: fluxo completo, **0 erros de JavaScript**.
 
-**Ainda não realizado:** o teste com **3 pessoas de fora da equipe** sem conhecimento financeiro, exigido pelo enunciado. Não foi feito por limitação de tempo e **não inventamos resultados**. O protocolo e as métricas estão em `docs/protocolo-de-teste.md`, com um formulário anônimo já publicado (tempo ativo, onde a pessoa travou, compreensão do processo, SEQ e UMUX-Lite). Os voluntários usariam só os perfis TESTE, sem dados próprios. É o primeiro passo depois do hackathon.
+**Teste com 3 pessoas de fora da equipe (05/12/2026)**, sem conhecimento de investimento no exterior, cada uma no próprio celular, com o perfil fictício TESTE-002 e o [protocolo](docs/protocolo-de-teste.md) (formulário anônimo, sem dados pessoais):
+
+| Código | Perfil | Concluiu | Tempo ativo | Onde travou | "O que acontece depois?" | "Por que o comprovante?" |
+|---|---|---|---|---|---|---|
+| P01 | 25–39 anos, já investiu em outros produtos | Sim | 3–4 min | Declarações | Uma pessoa analisa ✅ | Confirmar onde mora ✅ |
+| P02 | 40–59 anos, só poupança | Sim | 4–5 min | Nenhuma | Uma pessoa analisa ✅ | **Não sei** ❌ |
+| P03 | Menos de 25 anos, nunca investiu | Sim | 3–4 min | Nenhuma | Uma pessoa analisa ✅ | Confirmar onde mora ✅ |
+
+| Métrica | Resultado | Meta |
+|---|---|---|
+| Conclusão | 3 de 3 (100%), todos no celular | 100% |
+| Tempo ativo | Todos abaixo de 5 min (2 entre 3–4 min, 1 entre 4–5 min) | Até 5 min |
+| Entendeu que uma pessoa decide | 3 de 3 | Maioria |
+| Entendeu o que fazer com o comprovante ilegível | 3 de 3, "na hora" | Maioria |
+| Entendeu por que o comprovante é pedido | 2 de 3 | Maioria |
+| Facilidade (SEQ, 1–7) | 7, 7, 7 | ≥ 5,5 |
+| UMUX-Lite (2 itens, 1–7) | 7 em todos os itens; SUS estimado ≈ 88 | ≥ 68 |
+| Explicar cada dado deu mais segurança (1–5) | 5, 5, 5 | — |
+| Faria um cadastro real assim | 3 de 3 "sim" | — |
+
+**O que mudamos a partir do teste:**
+| Achado | Mudança |
+|---|---|
+| P02 não soube dizer por que o comprovante é pedido: o motivo existia, mas só em letra pequena embaixo do campo | A Lina agora diz o motivo na própria fala: "A identidade confirma quem você é, e o comprovante confirma onde você mora" (PT, EN e ES) |
+| P01 travou em Declarações; "residência fiscal" é termo técnico | Explicação em linguagem simples: "É o país onde você declara imposto de renda. Se você só declara no Brasil, escolha 'Só no Brasil'" |
+
+**Limites deste teste:** são só 3 pessoas, recrutadas pela própria equipe, e as notas máximas em todas as escalas indicam efeito teto e provável simpatia. Por isso tratamos as notas de facilidade como sinal, não como prova. As perguntas de compreensão e as etapas em que as pessoas travaram são os dados mais úteis, e foram elas que mudaram o produto. Ninguém tinha 60 anos ou mais nem já tinha investido fora do país: esses são os próximos perfis a testar, antes e depois das mudanças.
 
 ## 6. Limitações (com honestidade)
 - **OCR, API de verificação e classificação são simulados** (determinísticos, por perfil TESTE). Não há leitura real de imagem nem consulta a bases externas.
