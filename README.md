@@ -6,7 +6,7 @@
 > O que a máquina confere é mostrado como automático, e o que depende de uma pessoa é mostrado como decisão humana, tanto para o investidor quanto para o analista.
 
 🔗 **Demo:** **https://lina-onboarding.onrender.com** → botão **"Entrar como investidor"** ou **"Entrar como analista"** (um clique, sem cadastro e sem dados reais)
-🎬 **Pitch (3 min):** https://youtu.be/G6-gANA2H0g
+🎬 **Pitch (3 min):** https://youtu.be/addmyzkqpMo
 
 > 🔒 **Tudo aqui é FICTÍCIO.** Perfis TESTE inventados, documentos simulados e nenhum dado real de pessoas. Não envie documentos reais. Nada aqui é recomendação de investimento, e o software não substitui o processo de compliance nem a decisão humana.
 
