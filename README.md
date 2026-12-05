@@ -147,16 +147,18 @@ A automação **confere e organiza**, e a pessoa **decide**. A automação nunca
 | TESTE-002: comprovante v1 → `unreadable_address`; reenvio → v2 lida (94%), v1 preservada | ✅ OK |
 | TESTE-003: divergência ficha × comprovante (endereço lido ≠ ficha) → marcada para revisão humana | ✅ OK (regra em `computeChecks`) |
 
-### Teste com pessoas reais (público-alvo: sem conhecimento financeiro)
-Voluntários testaram **somente com os perfis TESTE**, sem fornecer documentos ou dados próprios. Os participantes são identificados apenas por código.
+### Teste com pessoas (o que foi feito, sem exagero)
+**Teste interno (1 pessoa da equipe, sem conhecimento prévio do fluxo conversacional):**
+| Código | Perfil | O que aconteceu | O que mudamos |
+|---|---|---|---|
+| E01 (equipe) | Membro da equipe responsável pela apresentação, sem participar do código | No TESTE-002, a caixa "Confirmo que o endereço lido está correto" aparecia **desabilitada sem explicação**, e a mensagem de erro pedia para "confirmar as duas leituras", o que era impossível naquele momento | Explicação na própria caixa ("disponível depois que você reenviar o comprovante") + erro específico ("reenvie o comprovante antes de continuar") |
+| E01 (equipe) | Mesmo teste, versão anterior da interface | A interface parecia um formulário comum, e não um assistente | Redesenho para o padrão de assistente (campos dentro da fala da Lina, respostas rápidas, respostas editáveis) |
 
-| Código | Perfil do voluntário | Tempo ativo | Concluiu? | Entendeu o que assinou? | Dificuldade observada | O que mudamos |
-|---|---|---|---|---|---|---|
-| P01 | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` |
-| P02 | `PREENCHER` | | | | | |
-| P03 | `PREENCHER` | | | | | |
+**Bug encontrado em teste e corrigido:** a data de nascimento aparecia um dia antes (14/05 → 13/05) por causa do fuso horário (`new Date('AAAA-MM-DD')` é lido como UTC). Corrigido em `frontend/src/lib/format.ts`.
 
----
+**Teste automatizado de ponta a ponta (Playwright)**, rodado a cada mudança de interface, em 1280 px e 390 px (celular): perfil por resposta rápida → CPF inválido (erro dentro da fala) → correção → endereço → documentos → comprovante ilegível → reenvio (v2) → confirmações → declarações em duas falas → revisão → "Alterar E-mail" (abre a fala certa) → envio → analista. Resultado: fluxo completo, **0 erros de JavaScript**.
+
+**Ainda não realizado:** o teste com **3 pessoas de fora da equipe** sem conhecimento financeiro, exigido pelo enunciado. Não foi feito por limitação de tempo e **não inventamos resultados**. O roteiro está pronto em `docs/roteiro-pitch-e-testes.md` (cronometrar o tempo ativo, perguntar "o que acontece agora com seu cadastro?" e registrar onde a pessoa travou). Os voluntários usariam só os perfis TESTE, sem dados próprios. É o primeiro passo depois do hackathon.
 
 ## 6. Limitações (com honestidade)
 - **OCR, API de verificação e classificação são simulados** (determinísticos, por perfil TESTE). Não há leitura real de imagem nem consulta a bases externas.
