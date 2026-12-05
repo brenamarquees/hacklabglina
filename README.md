@@ -61,6 +61,24 @@ Os três **perfis TESTE** da demo cobrem os caminhos que o guia pede:
 - **Pergunte ao cofre** (busca em linguagem natural): *"qual o endereço do cliente?"*, *"qual o CPF?"*, *"o que está faltando ou vencido?"*. A resposta sempre traz **a fonte** (documento e versão) e a **confiança**.
 - **Decisão sempre humana**: "Aprovar" ou "Pedir novo comprovante". O pedido devolve o caso ao investidor, e o reenvio volta para análise com histórico completo.
 
+### Decisões de UX baseadas em evidências (não em gosto)
+
+**Formato escolhido: formulário conversacional híbrido.** A Lina faz a pergunta, os campos aparecem agrupados dentro de um cartão, cada resposta vira um balão com **"Alterar"**, e a lista lateral de etapas e a revisão final continuam sempre visíveis. Não é um chat de texto livre.
+
+| Decisão | Evidência | Fonte |
+|---|---|---|
+| Mostrar **por que** cada dado é pedido | Em pesquisa com 7.600 europeus, 92% se dizem preocupados com o uso dos seus dados pelas financeiras, em parte por não entenderem **por que** os dados são necessários. O abandono do onboarding financeiro subiu de 40% (2016) para 68% (2022) | Signicat, *The Battle to Onboard* (2022) |
+| **Uma coisa por vez**, em etapas curtas | O GOV.UK recomenda começar com uma pergunta por página: ajuda a entender o que está sendo pedido e funciona melhor para usuários com pouca confiança e no celular | GOV.UK Service Manual / Design System; UK Parliament Design System |
+| **Poucos campos visíveis** de cada vez | O número de campos pesa mais no abandono do que o número de etapas. 17% a 18% dos usuários já abandonaram uma compra por processo "longo ou complicado" | Baymard Institute (2024–2025) |
+| **Botões e campos guiados**, sem texto livre | Em testes da NN/g, botões e links funcionaram melhor em chatbots quando bem sinalizados. A Intercom defende o híbrido: elementos de formulário dentro da conversa | Nielsen Norman Group; Intercom |
+| **Respostas editáveis** ("Alterar") e **revisão final** | Um estudo controlado (JMIR, 2021) achou que o chat **puro** teve pior SUS (57 contra 76) e mais erros, porque era difícil voltar e corrigir. Mitigamos exatamente isso: toda resposta tem "Alterar", e a revisão final segue o padrão *check answers* do GOV.UK | JMIR Human Factors 2021; GOV.UK *Check answers* |
+| **Progresso sempre visível**, com etapas fáceis primeiro | Uma meta-análise de 32 experimentos mostrou que barras "rápido → lento" reduzem o abandono e "lento → rápido" aumentam. Começamos por nome e endereço (rápidos) e deixamos documentos para depois | Villar, Callegaro & Yang (2013); Conrad et al. (2010) |
+| Mascote guia em **conversa curta**, com o mínimo de dados | É a mesma lógica da Maya, da Lemonade (seguro contratado em ~90 s por chat guiado, uma pergunta por vez), e da Nanda, assistente do Enem/Inep | Lemonade; Inep |
+
+**O que a evidência pede cautela** (e como respondemos): chat puro pode ser mais lento e propenso a erro em contextos formais (JMIR 2021). Por isso: (1) agrupamos campos relacionados em vez de um campo por balão, (2) toda resposta é editável, (3) o estado do sistema fica sempre visível (lista lateral + linha do tempo), (4) a revisão final é estruturada, não conversacional, e (5) a pessoa nunca digita texto livre para "conversar". Os números de fornecedores de formulários (ex.: "+40% de conclusão") **não** foram usados como argumento, por serem dados de marketing.
+
+**Teste interno que já mudou o produto:** num teste da equipe, a caixa "Confirmo o endereço" aparecia bloqueada sem explicação no perfil TESTE-002. Acrescentamos a explicação na própria caixa e uma mensagem de erro específica ("reenvie o comprovante antes de continuar").
+
 ### Humano no circuito (*human in the loop*)
 A automação **confere e organiza**, e a pessoa **decide**. A automação nunca aprova um cadastro sozinha. O que **não** é verificado automaticamente aparece como tal: identidade real da pessoa, autenticidade dos documentos e coerência da origem dos recursos. Isso segue o princípio de que a decisão final e a responsabilidade ficam com o humano, sem fingir uma análise regulatória real.
 
