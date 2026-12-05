@@ -21,7 +21,7 @@ Solução full-stack (React + Node/Express + SQLite) com controle de acesso no s
 https://github.com/brenamarquees/hacklabglina
 
 ## Link da demo
-`COLOCAR (Render)` — se o Render falhar: `COLOCAR (GitHub Pages)`
+https://lina-onboarding.onrender.com — se o Render falhar: https://brenamarquees.github.io/hacklabglina/
 
 ## Detalhes do projeto (documentação técnica)
 Colar as seções 1 a 7 e a 9 do README.md (pule a 8, "Como rodar", que já está no repositório), que já têm: problema, motivos de abandono, personas, perfis TESTE, solução, humano no circuito, modelo de domínio, matriz de documentos, tabela de telas, como testar, testes realizados, limitações, dados fictícios, como rodar, tecnologias e licenças. Assim fica em ~13 mil caracteres, dentro do limite de ~15 mil.
