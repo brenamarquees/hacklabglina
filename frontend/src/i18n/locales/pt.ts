@@ -38,6 +38,15 @@ export default {
   },
 
   chat: {
+    hello: 'Oi! Eu sou a Lina e vou te acompanhar no cadastro.',
+    q0: 'Com qual perfil de teste você quer seguir?',
+    q1a: 'Para começar: como você se chama e qual é o seu CPF?',
+    q1b: 'Agora, sua data de nascimento e um e-mail para avisos.',
+    q5a: 'Onde você paga impostos e de onde vem o dinheiro?',
+    q5b: 'Antes de enviar: veja o que você está pedindo.',
+    q6: 'Quase lá! Confere tudo antes de enviar?',
+    a5b: 'Li e entendi',
+    typing: 'A Lina está digitando',
     history: 'Suas respostas até aqui',
     q1: 'Quem é você?',
     q2: 'Onde você mora?',

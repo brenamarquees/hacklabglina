@@ -38,6 +38,15 @@ export default {
   },
 
   chat: {
+    hello: 'Hi! I\'m Lina and I\'ll guide you through sign-up.',
+    q0: 'Which test profile do you want to use?',
+    q1a: 'To start: what\'s your name and CPF?',
+    q1b: 'Now, your date of birth and an email for updates.',
+    q5a: 'Where do you pay taxes, and where does the money come from?',
+    q5b: 'Before sending: here\'s what you\'re asking for.',
+    q6: 'Almost there! Want to check everything before sending?',
+    a5b: 'I read and understood',
+    typing: 'Lina is typing',
     history: 'Your answers so far',
     q1: 'Who are you?',
     q2: 'Where do you live?',
