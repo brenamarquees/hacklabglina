@@ -8,11 +8,11 @@ Lina · Onboarding em 5 minutos
 ## Resumo (máx. 1.500 caracteres)
 Metade das pessoas abandona o cadastro para investir no exterior: são muitos documentos, termos difíceis e erros sem explicação. Mas cortar etapas aumenta o risco de fraude. O Lina · Onboarding resolve isso com uma regra simples: cada dado pedido tem um motivo, e o usuário entende esse motivo.
 
-Com a Lina como guia, o investidor passa por 7 etapas curtas, com progresso e tempo restante visíveis. Ele tem validações reais (CPF, CEP, maioridade), leitura do documento com confirmação, revisão final sem precisar refazer o cadastro e uma pergunta para confirmar que entendeu o que está assinando. Quando um documento é recusado, ele vê o que aconteceu, o que fazer e reenvia só aquele arquivo, sem perder o resto.
+A Lina conduz o cadastro como um assistente, no padrão de serviços como a Nanda do Enem: faz uma pergunta curta por vez, explica por que precisa da informação e traz os campos dentro da própria fala. Cada resposta vira um balão editável, e o progresso e o tempo restante ficam sempre visíveis. Há validações reais (CPF, CEP, maioridade), leitura do documento com confirmação, reenvio só do arquivo recusado e uma pergunta para confirmar que a pessoa entendeu o que está assinando.
 
-Do outro lado, o analista recebe um parecer que separa o que foi conferido automaticamente do que exige decisão humana, além de um cofre de documentos com versões, campos extraídos, validade, checklist e busca em linguagem natural ("qual o endereço do cliente?"). A automação confere e organiza, mas quem decide é sempre uma pessoa.
+O analista recebe um parecer que separa o que foi conferido automaticamente do que exige decisão humana, além de um cofre de documentos com versões, validade, checklist e busca em linguagem natural ("qual o endereço do cliente?"). A automação confere e organiza, e quem decide é sempre uma pessoa.
 
-Solução full-stack (React + Node/Express + SQLite) com controle de acesso no servidor, em PT/EN/ES. A demo abre com um clique, sem cadastro, e todos os dados são fictícios.
+Full-stack (React, Node/Express, SQLite) com controle de acesso no servidor, em PT/EN/ES, com decisões de UX documentadas com fontes. A demo abre com um clique e usa só dados fictícios.
 
 ## Link do vídeo pitch
 `COLOCAR (YouTube não listado — nunca privado)`
