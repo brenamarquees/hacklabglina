@@ -15,7 +15,7 @@
 
 > ⚠️ **Antes de testar a demo**
 > - **O primeiro acesso pode levar até ~50 segundos.** O servidor está no plano gratuito do Render, que "dorme" depois de uns 15 minutos sem uso e acorda na primeira visita. Se a página demorar, espere um pouco e recarregue.
-> - **A fila do analista começa vazia.** Ela só mostra cadastros que chegaram até **Enviar cadastro**, e o banco é apagado sempre que o servidor reinicia. Para ver um caso em "Revisar casos", faça antes um cadastro completo em **Fazer o cadastro** (perfil TESTE-002 ou TESTE-003), clique em **Sair** e entre como analista.
+> - **A fila do analista já começa com três casos de exemplo**, um de cada caminho: TESTE-001 (tudo certo), TESTE-002 (comprovante reenviado) e TESTE-003 (endereço divergente, para decisão humana). Eles são recriados sempre que o servidor reinicia. Um cadastro que você enviar em **Fazer o cadastro** aparece no topo da fila.
 > - **Slides do pitch:** [docs/slides-pitch.pdf](docs/slides-pitch.pdf)
 
 ## 1. O problema
