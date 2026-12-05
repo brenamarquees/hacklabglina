@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
 import { activeTime, formatDate, maskCEP, maskCPF, validateField } from '../../lib/format';
@@ -9,11 +10,35 @@ import { ChecksTable, StateTimeline, EventLog } from '../../components/common';
 
 const norm = (s: string) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 
+function StepsNav({ step, eta }: { step: number; eta: number }) {
+  const { t } = useTranslation();
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => setSlot(document.getElementById('flow-aside')), []);
+  if (!slot) return null;
+  return createPortal(
+    <>
+      <p className="steps-eta">
+        <b>{t('stepsNav.eta', { min: eta })}</b>
+        {t('stepsNav.left')}
+      </p>
+      <ol className="steps-nav">
+        {[1, 2, 3, 4, 5, 6, 7].map((n) => (
+          <li key={n} data-state={n < step ? 'done' : n === step ? 'current' : 'next'} aria-current={n === step ? 'step' : undefined}>
+            <span>{t(`steps.${n}`)}</span>
+          </li>
+        ))}
+      </ol>
+    </>,
+    slot,
+  );
+}
+
 function Progress({ step }: { step: number }) {
   const { t } = useTranslation();
   const eta = [5, 4, 3, 3, 2, 1, 1, 0][step] ?? 0;
   return (
     <>
+      <StepsNav step={step} eta={eta} />
       <div className="bar" role="progressbar" aria-valuemin={1} aria-valuemax={7} aria-valuenow={step}>
         <i style={{ width: `${(step / 7) * 100}%` }} />
       </div>
