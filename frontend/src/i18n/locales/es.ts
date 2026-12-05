@@ -12,6 +12,31 @@ export default {
   theme: { label: 'Tema', light: 'Claro', dark: 'Oscuro', system: 'Sistema' },
   lang: { label: 'Idioma', pt: 'Português', en: 'English', es: 'Español' },
 
+  landing: {
+    title: 'Un registro de 5 minutos en el que cada dato tiene un motivo.',
+    lede: 'La mitad de las personas abandona el registro para invertir en el exterior. Aquí, Lina explica por qué se pide cada dato, y siempre sabes qué revisó el sistema y qué pasa a una persona.',
+    investorTitle: 'Hacer el registro',
+    investorDesc: 'Como inversor, con un perfil de prueba. Sin crear cuenta.',
+    analystTitle: 'Revisar casos',
+    analystDesc: 'Como analista: dictamen, bóveda de documentos y decisión.',
+    hint: 'Demostración con datos ficticios. Consejo: completa el registro, luego sal y entra como analista para revisar tu caso.',
+    manual: 'Entrar con correo y contraseña',
+    quote: '“En cada paso, te explico por qué pedimos ese dato.”',
+    quoteBy: 'Lina, tu guía en el registro',
+  },
+
+  stepsNav: {
+    label: 'Pasos del registro',
+    eta: '{{min}} min',
+    left: 'restantes, en promedio',
+  },
+
+  counters: {
+    auto: 'revisados automáticamente',
+    warn: 'divergencias por revisar',
+    human: 'decisiones de una persona',
+  },
+
   auth: {
     demoTitle: 'Pruébalo ahora, sin registro',
     demoInvestor: 'Entrar como inversor (perfiles PRUEBA)',

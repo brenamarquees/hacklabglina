@@ -12,6 +12,31 @@ export default {
   theme: { label: 'Tema', light: 'Claro', dark: 'Escuro', system: 'Sistema' },
   lang: { label: 'Idioma', pt: 'Português', en: 'English', es: 'Español' },
 
+  landing: {
+    title: 'Um cadastro de 5 minutos em que cada dado tem um motivo.',
+    lede: 'Metade das pessoas desiste do cadastro para investir fora do país. Aqui, a Lina explica por que cada informação é pedida, e você sempre sabe o que o sistema conferiu e o que vai para uma pessoa.',
+    investorTitle: 'Fazer o cadastro',
+    investorDesc: 'Como investidor, com um perfil de teste. Sem criar conta.',
+    analystTitle: 'Revisar casos',
+    analystDesc: 'Como analista: parecer, cofre de documentos e decisão.',
+    hint: 'Demonstração com dados fictícios. Dica: faça o cadastro, depois saia e entre como analista para revisar o seu caso.',
+    manual: 'Entrar com e-mail e senha',
+    quote: '“Em cada passo, eu explico por que pedimos aquele dado.”',
+    quoteBy: 'Lina, sua guia no cadastro',
+  },
+
+  stepsNav: {
+    label: 'Etapas do cadastro',
+    eta: '{{min}} min',
+    left: 'restantes, em média',
+  },
+
+  counters: {
+    auto: 'conferidos automaticamente',
+    warn: 'divergências para revisar',
+    human: 'decisões de uma pessoa',
+  },
+
   auth: {
     demoTitle: 'Teste agora, sem cadastro',
     demoInvestor: 'Entrar como investidor (perfis TESTE)',

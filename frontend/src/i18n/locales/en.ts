@@ -12,6 +12,31 @@ export default {
   theme: { label: 'Theme', light: 'Light', dark: 'Dark', system: 'System' },
   lang: { label: 'Language', pt: 'Português', en: 'English', es: 'Español' },
 
+  landing: {
+    title: 'A 5-minute onboarding where every piece of data has a reason.',
+    lede: 'Half of people give up on signing up to invest abroad. Here, Lina explains why each piece of information is requested, and you always know what the system checked and what goes to a person.',
+    investorTitle: 'Start onboarding',
+    investorDesc: 'As an investor, with a test profile. No account needed.',
+    analystTitle: 'Review cases',
+    analystDesc: 'As an analyst: assessment, document vault and decision.',
+    hint: 'Demo with fictional data. Tip: complete the onboarding, then sign out and enter as analyst to review your case.',
+    manual: 'Sign in with email and password',
+    quote: '“At every step, I explain why we ask for that data.”',
+    quoteBy: 'Lina, your onboarding guide',
+  },
+
+  stepsNav: {
+    label: 'Onboarding steps',
+    eta: '{{min}} min',
+    left: 'left, on average',
+  },
+
+  counters: {
+    auto: 'checked automatically',
+    warn: 'mismatches to review',
+    human: 'decisions for a person',
+  },
+
   auth: {
     demoTitle: 'Try it now, no sign-up',
     demoInvestor: 'Enter as investor (TEST profiles)',
