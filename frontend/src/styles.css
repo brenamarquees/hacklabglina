@@ -379,3 +379,6 @@ td .chip.bad { white-space: normal; }
   .turn__bubble tbody td:nth-child(2) { grid-column: 1 / -1; grid-row: 2; overflow-wrap: anywhere; color: var(--mut); }
   .turn__bubble tbody td:last-child { grid-column: 2; grid-row: 1; }
 }
+
+.card--focus{border-color:var(--bronze);box-shadow:0 0 0 2px color-mix(in srgb,var(--bronze) 25%,transparent)}
+.card--done{opacity:.85}
