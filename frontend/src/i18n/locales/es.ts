@@ -37,6 +37,16 @@ export default {
     human: 'decisiones de una persona',
   },
 
+  chat: {
+    history: 'Tus respuestas hasta ahora',
+    q1: '¿Quién eres?',
+    q2: '¿Dónde vives?',
+    q3: '¿Me envías tus documentos?',
+    q4: '¿Revisas lo que leí?',
+    q5: '¿De dónde viene el dinero y dónde pagas impuestos?',
+    a4: 'Confirmé las lecturas de los documentos.',
+  },
+
   auth: {
     demoTitle: 'Pruébalo ahora, sin registro',
     demoInvestor: 'Entrar como inversor (perfiles PRUEBA)',

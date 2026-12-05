@@ -37,6 +37,16 @@ export default {
     human: 'decisions for a person',
   },
 
+  chat: {
+    history: 'Your answers so far',
+    q1: 'Who are you?',
+    q2: 'Where do you live?',
+    q3: 'Can you send me your documents?',
+    q4: 'Can you check what I read?',
+    q5: 'Where does the money come from, and where do you pay taxes?',
+    a4: 'I confirmed the document readings.',
+  },
+
   auth: {
     demoTitle: 'Try it now, no sign-up',
     demoInvestor: 'Enter as investor (TEST profiles)',
