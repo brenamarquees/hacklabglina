@@ -386,8 +386,12 @@ export function InvestorFlow() {
                 {uploading === kind
                   ? t('doc.reading')
                   : d
-                    ? `${t('doc.sent', { file: d.fileName, v: d.version })} ` +
-                      (d.classification.fail ? <Chip key="b" kind="bad" icon="✕">{t('doc.readFail')}</Chip> : <Chip key="o" kind="ok" icon="✓">{t('doc.readOK')}</Chip>)
+                    ? (
+                        <>
+                          {t('doc.sent', { file: d.fileName, v: d.version })}{' '}
+                          {d.classification.fail ? <Chip kind="bad" icon="✕">{t('doc.readFail')}</Chip> : <Chip kind="ok" icon="✓">{t('doc.readOK')}</Chip>}
+                        </>
+                      )
                     : t('doc.none')}
               </p>
               <div className="row row--tight">
