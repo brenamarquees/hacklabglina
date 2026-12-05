@@ -30,7 +30,10 @@ export function stateKey(state: string): string {
 
 export function formatDate(iso: string, locale = 'pt-BR'): string {
   if (!iso) return '—';
-  const d = new Date(iso);
+  // Datas puras (AAAA-MM-DD) são tratadas como data local: new Date('1990-05-14')
+  // interpreta como meia-noite UTC e, no Brasil (UTC-3), mostraria o dia anterior.
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  const d = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return d.toLocaleDateString(locale);
 }
