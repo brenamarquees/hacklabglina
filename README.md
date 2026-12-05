@@ -1,0 +1,236 @@
+# Lina · Onboarding em 5 minutos
+
+**Hacklab Glina 2026 · Desafio 04 "Onboarding em 5 minutos" · nível Médio (construir)**
+
+> Cada dado pedido tem um motivo, e o usuário entende esse motivo.
+> O que a máquina confere é mostrado como automático, e o que depende de uma pessoa é mostrado como decisão humana, tanto para o investidor quanto para o analista.
+
+🔗 **Demo:** `COLOCAR_LINK_DA_DEMO` → botão **"Entrar como investidor"** ou **"Entrar como analista"** (um clique, sem cadastro e sem dados reais)
+🔗 **Versão estática (plano B, sem servidor):** `COLOCAR_LINK_DO_GITHUB_PAGES`
+🎬 **Pitch (3 min):** `COLOCAR_LINK_DO_VIDEO`
+
+> 🔒 **Tudo aqui é FICTÍCIO.** Perfis TESTE inventados, documentos simulados e nenhum dado real de pessoas. Não envie documentos reais. Nada aqui é recomendação de investimento, e o software não substitui o processo de compliance nem a decisão humana.
+
+---
+
+## 1. O problema
+
+Investir fora do país exige mais documentos do que abrir uma conta digital: identidade, comprovante de residência, residência fiscal, origem dos recursos e termos difíceis de entender. Segundo o enunciado do desafio, **cerca de metade das pessoas abandona o cadastro no meio**. Mas remover etapas sem critério aumenta o risco de fraude e de descumprimento de regras. O desafio é **reduzir o atrito sem reduzir o controle**.
+
+### Principais motivos de abandono (hipóteses de trabalho, a partir do enunciado e do guia)
+| # | Motivo | Como a solução responde |
+|---|---|---|
+| 1 | Não entender **por que** um dado é pedido ("pra que querem isso?") | Uma frase de motivo embaixo de cada campo e de cada documento |
+| 2 | Formulário longo, sem saber **quanto falta** | 7 etapas curtas, barra de progresso e tempo estimado restante |
+| 3 | Erro sem explicação, ou **perder tudo** ao corrigir | Mensagem no campo dizendo o que corrigir; dados preservados; "Alterar" na revisão sem refazer o cadastro |
+| 4 | **Documento recusado** sem saber o que fazer | Mensagem com o que aconteceu, o que fazer e como reenviar; reenvio só do documento com problema |
+| 5 | Medo de **assinar algo que não entende** | Resumo em linguagem simples e uma pergunta de checagem ("o que acontece depois de enviar?") |
+| 6 | Não saber **o que acontece depois** do envio | Linha do tempo de estados e lista do que foi conferido automaticamente × o que vai para uma pessoa |
+
+### Três perfis fictícios de investidor (personas)
+| Persona | Quem é | Medo / barreira | O que precisa ver |
+|---|---|---|---|
+| **Dona Célia, 58** | Professora aposentada, nunca investiu fora, usa o celular para WhatsApp e banco | Golpe e "letra miúda" | Motivo de cada dado, linguagem simples, saber que uma pessoa revisa |
+| **Lucas, 27** | Desenvolvedor, quer diversificar em dólar, tem pressa | Formulário longo e repetitivo | Progresso, tempo restante, leitura automática do documento com confirmação |
+| **Rafaela, 41** | Autônoma, mudou de endereço há pouco e o comprovante está no nome antigo | Ser recusada sem entender por quê | Mensagem de pendência clara e reenvio sem perder o resto |
+
+Os três **perfis TESTE** da demo cobrem os caminhos que o guia pede:
+
+| Perfil TESTE | Caminho | O que demonstra |
+|---|---|---|
+| **TESTE-001** · Marina | Cadastro completo | Fluxo feliz, todas as checagens automáticas OK |
+| **TESTE-002** · Rafael | Comprovante chega cortado (ilegível) | "Não conseguimos ler o endereço. Envie novamente o comprovante completo." Reenvio com nova versão, sem perder o histórico |
+| **TESTE-003** · Ana | Endereço da ficha ≠ endereço do comprovante | Divergência marcada pela automação e encaminhada para decisão humana |
+
+---
+
+## 2. A solução
+
+### Para o investidor (7 etapas, meta: até 5 minutos de tempo ativo)
+1. **Dados pessoais**: nome, CPF (dígitos verificadores), data de nascimento (18 anos ou mais) e e-mail (só formato, sem prova de titularidade, e isso é dito ao usuário).
+2. **Endereço**: CEP com máscara, rua e número (precisam bater com o comprovante).
+3. **Documentos**: identidade e comprovante (PDF/JPG/PNG até 5 MB).
+4. **Conferir leitura**: o OCR (simulado) mostra o campo lido e a confiança (%), e o usuário confirma.
+5. **Declarações**: residência fiscal, origem dos recursos, resumo do que está sendo pedido e uma pergunta de compreensão.
+6. **Revisar**: padrão *check answers* do GOV.UK, com "Alterar" em cada linha.
+7. **Enviado**: linha do tempo de estados, tempo ativo medido (sem contar a espera simulada) e a lista **"Automático: ok" × "Decisão humana"**.
+
+### Para o analista
+- **Fila de casos** e **detalhe do caso** com o parecer separado em automático × humano, mostrando a evidência e a confiança de cada item.
+- **Cofre de documentos**: versão do arquivo, classificação, campos extraídos, validade e checklist do que falta.
+- **Pergunte ao cofre** (busca em linguagem natural): *"qual o endereço do cliente?"*, *"qual o CPF?"*, *"o que está faltando ou vencido?"*. A resposta sempre traz **a fonte** (documento e versão) e a **confiança**.
+- **Decisão sempre humana**: "Aprovar" ou "Pedir novo comprovante". O pedido devolve o caso ao investidor, e o reenvio volta para análise com histórico completo.
+
+### Humano no circuito (*human in the loop*)
+A automação **confere e organiza**, e a pessoa **decide**. A automação nunca aprova um cadastro sozinha. O que **não** é verificado automaticamente aparece como tal: identidade real da pessoa, autenticidade dos documentos e coerência da origem dos recursos. Isso segue o princípio de que a decisão final e a responsabilidade ficam com o humano, sem fingir uma análise regulatória real.
+
+---
+
+## 3. Modelo de domínio
+
+**Estados do cadastro:** `rascunho → enviado → em análise → (pendência ⇄ em análise) → concluído`
+
+**Papéis e acesso (verificado no servidor):**
+| Papel | Pode | Não pode |
+|---|---|---|
+| Investidor | Criar, editar e enviar **o próprio** cadastro; enviar e reenviar documentos; baixar os próprios arquivos | Ver casos de outros, acessar `/api/analyst/*` (→ **403**) |
+| Analista | Ver a fila, o detalhe, o cofre e o histórico; perguntar ao cofre; aprovar ou pedir pendência | Editar dados do investidor |
+
+### Matriz de documentos (regras fictícias da demonstração)
+| Documento / dado | Finalidade (frase mostrada ao usuário) | Obrigatório | Validade fictícia | Motivo de recusa | Mensagem de reenvio |
+|---|---|---|---|---|---|
+| Nome completo | Ligar o cadastro ao documento de identidade | Sim | – | Menos de 2 palavras | "Digite nome e sobrenome." |
+| CPF | Identificar você e evitar cadastros duplicados | Sim | – | Dígitos verificadores inválidos | "Confira os 11 números do CPF." |
+| Data de nascimento | Confirmar que você tem 18 anos ou mais | Sim | – | Menor de idade ou data impossível | "Informe uma data válida (18+)." |
+| E-mail | Avisar sobre o andamento (só o formato é conferido) | Sim | – | Formato inválido | "Confira o e-mail." |
+| CEP, rua, número | Localizar o endereço que deve bater com o comprovante | Sim | – | Formato ou campo vazio | "Use o formato 00000-000." |
+| Documento de identidade | Confirmar quem você é (nome e CPF × ficha) | Sim | Até a data do documento | Ilegível, tipo ou tamanho inválido | "Envie foto nítida, PDF/JPG/PNG até 5 MB." |
+| Comprovante de endereço | Confirmar onde você mora | Sim | **90 dias** | Cortado/ilegível, vencido ou endereço divergente | "Não conseguimos ler o endereço. Envie novamente o comprovante completo." |
+| Residência fiscal | Regras de investimento no exterior mudam conforme onde você paga impostos | Sim | – | – | – |
+| Origem dos recursos | Saber de onde vem o dinheiro; uma pessoa confere se faz sentido | Sim | – | – | Analista pode pedir complemento |
+
+### Tabela tela → dado → motivo
+| Tela | Dados pedidos | Por que é pedido | Verificação |
+|---|---|---|---|
+| 0 · Boas-vindas | Escolha do perfil TESTE | Demonstração com dados inventados | – |
+| 1 · Seus dados | Nome, CPF, nascimento, e-mail | Identificar, evitar duplicidade, maioridade, contato | Automática (formato/dígitos/idade) |
+| 2 · Endereço | CEP, rua, número | Precisa bater com o comprovante | Automática (formato) + cruzamento |
+| 3 · Documentos | Identidade, comprovante | Provar quem é e onde mora | Automática (tipo, tamanho, leitura) |
+| 4 · Conferir leitura | Confirmação do que foi lido | Usuário corrige a leitura antes do analista | Usuário + automática (ficha × documento) |
+| 5 · Declarações | Residência fiscal, origem, ciência | Regras fiscais, prevenção de fraude, entender o que assina | **Humana** (origem) |
+| 6 · Revisar | – | Confiança antes de enviar | – |
+| 7 · Enviado | – | Saber o que foi conferido e o que vem depois | Mostra automático × humano |
+
+---
+
+## 4. Como testar (avaliador)
+
+1. Abra a demo e clique em **"Entrar como investidor (perfis TESTE)"**. Cada visitante ganha uma sessão isolada e descartável.
+2. Escolha **TESTE-002** para ver o documento ilegível e o reenvio, ou **TESTE-003** para ver a divergência.
+3. Conclua o envio, clique em **Sair** e depois em **"Entrar como analista"**. Abra o caso, use **Pergunte ao cofre** e decida.
+4. Teste a troca de idioma (PT/EN/ES) e de tema (claro/escuro) no topo.
+
+> ⏱️ A demo roda no plano gratuito do Render: depois de um tempo sem uso, **a primeira abertura pode levar ~50 s** até o servidor acordar. Se demorar demais, use a **versão estática** (link no topo).
+
+---
+
+## 5. Testes realizados
+
+### Testes técnicos (feitos pela equipe)
+| Teste | Resultado |
+|---|---|
+| Build de produção (`npm ci && npm run build`) | ✅ OK |
+| Acesso de demo em 1 clique (investidor e analista) | ✅ OK, `200` com token |
+| Investidor tentando acessar `/api/analyst/cases` | ✅ **403 forbidden** (proteção no servidor, não só na interface) |
+| Sem token em rota protegida | ✅ **401** |
+| Outro investidor tentando abrir o cadastro / baixar o documento de um terceiro | ✅ **404** no cadastro, **403** no arquivo |
+| Envio com CPF inválido, menor de 18 anos, CEP fora do formato, sem documentos, sem confirmações | ✅ **400** com erro por campo (`cpf`, `nasc_underage`, `cep`, `missing_both`, `confirm_readings`…); a interface mostra a correção no campo |
+| Upload de 6 MB / arquivo .txt | ✅ `file_too_large` / `unsupported_type` |
+| TESTE-002: comprovante v1 → `unreadable_address`; reenvio → v2 lida (94%), v1 preservada | ✅ OK |
+| TESTE-003: divergência ficha × comprovante (endereço lido ≠ ficha) → marcada para revisão humana | ✅ OK (regra em `computeChecks`) |
+
+### Teste com pessoas reais (público-alvo: sem conhecimento financeiro)
+Voluntários testaram **somente com os perfis TESTE**, sem fornecer documentos ou dados próprios. Os participantes são identificados apenas por código.
+
+| Código | Perfil do voluntário | Tempo ativo | Concluiu? | Entendeu o que assinou? | Dificuldade observada | O que mudamos |
+|---|---|---|---|---|---|---|
+| P01 | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` | `PREENCHER` |
+| P02 | `PREENCHER` | | | | | |
+| P03 | `PREENCHER` | | | | | |
+
+---
+
+## 6. Limitações (com honestidade)
+- **OCR, API de verificação e classificação são simulados** (determinísticos, por perfil TESTE). Não há leitura real de imagem nem consulta a bases externas.
+- A **busca em linguagem natural** do cofre usa regras de palavras-chave (PT/EN/ES), não um modelo de linguagem. Perguntas fora desses padrões retornam "não encontrado".
+- A classificação do cofre cobre identidade e comprovante. **Contrato/termo** ainda não é um documento classificado no cofre.
+- Demo no plano gratuito: o servidor dorme e o disco é **efêmero**, então os casos de teste somem quando o servidor reinicia (os usuários demo são recriados automaticamente).
+- O nível difícil (agente de parecer com fontes fictícias, prova de atributos e testes automatizados) **não foi implementado**.
+- Nada aqui é análise regulatória, jurídica ou de compliance real.
+
+## 7. Dados fictícios e privacidade
+- Apenas os perfis TESTE inventados e contas de visitante geradas automaticamente (`visitante-xxxx@demo.teste`).
+- Quem acessa: o investidor vê só o próprio caso, e o analista vê os casos da demo.
+- Como apagar: botão **"Recomeçar demonstração"**, ou remover `backend/data/` e `backend/uploads/`. No Render, tudo é apagado a cada reinício.
+
+---
+
+## 8. Como rodar localmente
+
+Pré-requisito: **Node.js ≥ 22.5** (usa o módulo nativo `node:sqlite`).
+
+```bash
+npm install     # instala backend + frontend (workspaces)
+npm run dev     # API (porta 4000) + frontend (porta 5173)
+```
+Abra **http://localhost:5173**.
+
+**Produção / deploy:**
+```bash
+npm run build   # gera frontend/dist
+npm start       # backend serve API + frontend em http://localhost:4000
+```
+Deploy no Render: o arquivo `render.yaml` já configura tudo (*New → Blueprint → este repositório*).
+
+| Comando | Descrição |
+| --- | --- |
+| `npm run dev` | API + frontend com hot reload |
+| `npm run build` | Build de produção do frontend |
+| `npm start` | Backend (serve também o build) |
+| `npm run seed` | Recria os usuários de demonstração |
+
+**Credenciais fictícias** (senha `glina123`): `analista@glina.demo`, `marina@exemplo.teste`, `rafael@exemplo.teste`, `ana@exemplo.teste`. Na demo, prefira os botões de um clique.
+
+### Estrutura
+```
+backend/src/   index.js (Express) · config.js · db.js (SQLite) · domain.js (validações, OCR simulado,
+               parecer automático × humano, cofre) · auth.js (JWT, papéis) · service.js · seed.js
+               routes/ auth · onboarding (investidor) · analyst · documents (download protegido)
+frontend/src/  pages/investor (fluxo) · pages/analyst (fila + caso) · components · i18n (pt, en, es)
+docs/index.html  versão estática do protótipo (GitHub Pages, plano B)
+```
+
+### API (resumo)
+| Método | Rota | Papel | Descrição |
+| --- | --- | --- | --- |
+| POST | `/api/auth/demo` | – | acesso de demonstração em 1 clique `{role}` |
+| POST | `/api/auth/login` · `/register` | – | login / cadastro |
+| GET/POST | `/api/onboarding` | investidor | lista / cria cadastro |
+| PATCH | `/api/onboarding/:id` | dono | atualiza campos |
+| POST | `/api/onboarding/:id/documents` | dono | upload (multipart) |
+| POST | `/api/onboarding/:id/submit` | dono | valida e envia |
+| POST | `/api/onboarding/:id/resend` | dono | reenvio de comprovante |
+| GET | `/api/analyst/cases` · `/cases/:id` | analista | fila / detalhe |
+| POST | `/api/analyst/cases/:id/decide` | analista | `{action: 'ok' \| 'pend'}` |
+| POST | `/api/analyst/cases/:id/ask` | analista | pergunte ao cofre |
+| GET | `/api/documents/:docId/file` | dono/analista | download protegido |
+
+---
+
+## 9. Tecnologias e licenças de terceiros
+| Componente | Versão | Licença |
+|---|---|---|
+| React, React DOM | 18.3 | MIT |
+| React Router DOM | 7.18 | MIT |
+| i18next, react-i18next | 27.2 / 18.0 | MIT |
+| Vite, @vitejs/plugin-react | 8.4 / 6.3 | MIT |
+| TypeScript | 5.9 | Apache-2.0 |
+| Express, cors, multer, jsonwebtoken, bcryptjs | – | MIT |
+| dotenv | 16.6 | BSD-2-Clause |
+| concurrently (dev) | 9.2 | MIT |
+| SQLite (`node:sqlite`, nativo do Node.js) | – | Node.js (MIT) / SQLite (domínio público) |
+
+As demais dependências transitivas são MIT, ISC, BSD ou Apache-2.0. **Observação de transparência:** a ferramenta de build Vite usa, de forma transitiva e só em tempo de build, o `lightningcss` (MPL-2.0). Ele **não é distribuído** no código da aplicação nem no bundle servido ao usuário.
+
+**Mascote Lina:** imagens do *Lina kit Hacklab Glina*, fornecido pela organização (Glina) para uso nos projetos do evento, com proporções e cores mantidas.
+
+**Código da equipe:** autoria da equipe, submetido nos termos do Edital nº 01/2026 – Hacklab Glina (item 13: cessão ou licença à Glina). Por isso **não** aplicamos licença aberta ao código próprio.
+
+## 10. Uso de inteligência artificial
+`PREENCHER COM A DECLARAÇÃO DA EQUIPE (ver texto sugerido em docs/pagina-do-projeto.md)`
+
+## 11. Referências consultadas (28/10/2026, via guia do desafio)
+- W3C WAI · Formulários acessíveis — https://www.w3.org/WAI/tutorials/forms/
+- GOV.UK Design System · Check answers — https://design-system.service.gov.uk/patterns/check-answers/
+- ANPD · Guia de segurança da informação para agentes de pequeno porte
+- OWASP · Authorization Cheat Sheet — https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html

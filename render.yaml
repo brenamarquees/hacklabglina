@@ -1,0 +1,14 @@
+# Blueprint do Render: deploy em 1 clique (New > Blueprint > este repositório).
+services:
+  - type: web
+    name: lina-onboarding
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JWT_SECRET
+        generateValue: true

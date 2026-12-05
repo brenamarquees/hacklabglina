@@ -1,0 +1,24 @@
+{
+  "name": "glina-onboarding",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Onboarding em 5 minutos — Hacklab Glina 2026 (desafio 04). Full-stack: React + Express + SQLite.",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "npm --workspace backend run dev",
+    "dev:web": "npm --workspace frontend run dev",
+    "build": "npm --workspace frontend run build",
+    "start": "npm --workspace backend run start",
+    "seed": "npm --workspace backend run seed"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.0"
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}
