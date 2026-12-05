@@ -6,12 +6,17 @@
 > O que a máquina confere é mostrado como automático, e o que depende de uma pessoa é mostrado como decisão humana, tanto para o investidor quanto para o analista.
 
 🔗 **Demo:** **https://lina-onboarding.onrender.com** → botão **"Entrar como investidor"** ou **"Entrar como analista"** (um clique, sem cadastro e sem dados reais)
-🔗 **Versão estática (plano B, sem servidor):** https://brenamarquees.github.io/hacklabglina/ (se ainda não abrir, o Pages está sendo ativado)
 🎬 **Pitch (3 min):** https://youtu.be/G6-gANA2H0g
 
 > 🔒 **Tudo aqui é FICTÍCIO.** Perfis TESTE inventados, documentos simulados e nenhum dado real de pessoas. Não envie documentos reais. Nada aqui é recomendação de investimento, e o software não substitui o processo de compliance nem a decisão humana.
 
 ---
+
+
+> ⚠️ **Antes de testar a demo**
+> - **O primeiro acesso pode levar até ~50 segundos.** O servidor está no plano gratuito do Render, que "dorme" depois de uns 15 minutos sem uso e acorda na primeira visita. Se a página demorar, espere um pouco e recarregue.
+> - **A fila do analista começa vazia.** Ela só mostra cadastros que chegaram até **Enviar cadastro**, e o banco é apagado sempre que o servidor reinicia. Para ver um caso em "Revisar casos", faça antes um cadastro completo em **Fazer o cadastro** (perfil TESTE-002 ou TESTE-003), clique em **Sair** e entre como analista.
+> - **Slides do pitch:** [docs/slides-pitch.pdf](docs/slides-pitch.pdf)
 
 ## 1. O problema
 
@@ -83,6 +88,46 @@ Os três **perfis TESTE** da demo cobrem os caminhos que o guia pede:
 A automação **confere e organiza**, e a pessoa **decide**. A automação nunca aprova um cadastro sozinha. O que **não** é verificado automaticamente aparece como tal: identidade real da pessoa, autenticidade dos documentos e coerência da origem dos recursos. Isso segue o princípio de que a decisão final e a responsabilidade ficam com o humano, sem fingir uma análise regulatória real.
 
 ---
+
+
+### Arquitetura e fluxo de execução
+
+```mermaid
+flowchart LR
+  subgraph Navegador["Navegador (React 18 + Vite + TypeScript + react-i18next PT/EN/ES)"]
+    L["Tela inicial<br/>acesso de demonstração em 1 clique"]
+    I["Fluxo do investidor<br/>assistente Lina, 8 telas"]
+    A["Painel do analista<br/>fila, parecer, cofre"]
+  end
+  subgraph API["API Node.js 22 + Express (Render)"]
+    AU["Autenticação<br/>JWT + bcryptjs, papéis no servidor"]
+    ON["Cadastro<br/>validações CPF, CEP, maioridade, e-mail"]
+    DOC["Documentos<br/>multer, PDF/JPG/PNG até 5 MB"]
+    OCR["Leitura simulada<br/>OCR e classificação por perfil TESTE"]
+    CK["Pareceres<br/>automático × humano"]
+    VA["Pergunte ao cofre<br/>busca por palavras-chave com fonte"]
+  end
+  DB[("SQLite (node:sqlite)<br/>usuários, cadastros, eventos, versões")]
+  FS[("Disco do servidor<br/>arquivos enviados")]
+
+  L -->|"POST /api/auth/demo"| AU
+  I -->|"dados por etapa"| ON
+  I -->|"upload e reenvio"| DOC
+  DOC --> OCR --> CK
+  ON --> CK
+  I -->|"Enviar cadastro"| CK
+  CK -->|"caso em análise"| A
+  A -->|"perguntas ao cofre"| VA
+  A -->|"Aprovar ou Pedir novo comprovante"| CK
+  CK -->|"pendência: reenviar"| I
+  AU --> DB
+  ON --> DB
+  CK --> DB
+  VA --> DB
+  DOC --> FS
+```
+
+**Como ler:** o investidor responde a Lina tela a tela; cada etapa é validada no servidor. Os documentos passam por uma leitura simulada que alimenta o parecer, separado entre o que a automação conferiu e o que exige uma pessoa. O caso enviado vai para a fila do analista, que consulta o cofre e decide. Se pedir um novo comprovante, o caso volta ao investidor, que reenvia só esse arquivo, e a versão anterior fica guardada. O mesmo servidor Express entrega o frontend compilado e a API, num único serviço do Render (`render.yaml`), com a chave do JWT gerada pelo próprio Render.
 
 ## 3. Modelo de domínio
 
@@ -233,7 +278,6 @@ backend/src/   index.js (Express) · config.js · db.js (SQLite) · domain.js (v
                parecer automático × humano, cofre) · auth.js (JWT, papéis) · service.js · seed.js
                routes/ auth · onboarding (investidor) · analyst · documents (download protegido)
 frontend/src/  pages/investor (fluxo) · pages/analyst (fila + caso) · components · i18n (pt, en, es)
-docs/index.html  versão estática do protótipo (GitHub Pages, plano B)
 ```
 
 ### API (resumo)
