@@ -131,6 +131,7 @@ export function InvestorFlow() {
   const [app, setApp] = useState<Application | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [step, setStep] = useState(0);
+  const [replacing, setReplacing] = useState<Record<string, boolean>>({});
   const [part, setPart] = useState(0); // subparte da etapa (etapas 1 e 5 têm duas falas)
   const [typing, setTyping] = useState(false);
   const firstTurn = useRef(true);
@@ -503,16 +504,30 @@ export function InvestorFlow() {
 
   // ---------- etapa 3: documentos ----------
   if (step === 3) {
+    const resendMode = (['id', 'addr'] as const).some((k) => lastDoc(k)?.classification.fail);
     return (
       <div className="chat">
         <Progress step={step} />
         {history}
         {typing ? <Typing /> : (
-        <Turn title={t('invest.title3')} say={t('chat.q3')} note={t('invest.lina.prancheta')}>
+        <Turn title={t('invest.title3')} say={resendMode ? t('chat.q3resend') : t('chat.q3')} note={resendMode ? undefined : t('invest.lina.prancheta')}>
         {(['id', 'addr'] as const).map((kind) => {
           const d = lastDoc(kind);
+          if (resendMode && d && !d.classification.fail && !replacing[kind]) {
+            return (
+              <div className="card card--done" key={kind}>
+                <h3>{t(kind === 'id' ? 'doc.idTitle' : 'doc.addrTitle')}</h3>
+                <p>
+                  {t('doc.sent', { file: d.fileName, v: d.version })}{' '}
+                  <Chip kind="ok" icon="✓">{t('doc.readOK')}</Chip>
+                </p>
+                <p className="why">{t('doc.keep')}</p>
+                <button className="ghost" onClick={() => setReplacing((r) => ({ ...r, [kind]: true }))}>{t('doc.replace')}</button>
+              </div>
+            );
+          }
           return (
-            <div className="card" key={kind}>
+            <div className={resendMode && d?.classification.fail ? 'card card--focus' : 'card'} key={kind}>
               <h3>{t(kind === 'id' ? 'doc.idTitle' : 'doc.addrTitle')}</h3>
               <p className="why">{t(kind === 'id' ? 'doc.idWhy' : 'doc.addrWhy')}</p>
               <p>
