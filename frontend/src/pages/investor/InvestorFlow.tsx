@@ -266,7 +266,7 @@ export function InvestorFlow() {
   const lastOk = (kind: 'id' | 'addr') => [...(app?.documents || [])].reverse().find((d) => d.kind === kind && !d.classification.fail);
 
   async function doUpload(kind: 'id' | 'addr', file: File) {
-    if (!app) return;
+    if (!app || uploading) return;
     const okExt = /\.(pdf|jpe?g|png)$/i.test(file.name) && file.size <= 5 * 1024 * 1024;
     if (!okExt) {
       setDocErrors((e) => ({ ...e, [kind]: t('doc.invalidFile') }));
@@ -288,6 +288,7 @@ export function InvestorFlow() {
     }
     setTimeout(async () => {
       setUploading(null);
+      setReplacing((r) => ({ ...r, [kind]: false }));
       await refresh();
     }, 900);
   }
@@ -513,7 +514,7 @@ export function InvestorFlow() {
         <Turn title={t('invest.title3')} say={resendMode ? t('chat.q3resend') : t('chat.q3')} note={resendMode ? undefined : t('invest.lina.prancheta')}>
         {(['id', 'addr'] as const).map((kind) => {
           const d = lastDoc(kind);
-          if (resendMode && d && !d.classification.fail && !replacing[kind]) {
+          if (d && !d.classification.fail && !replacing[kind] && uploading !== kind) {
             return (
               <div className="card card--done" key={kind}>
                 <h3>{t(kind === 'id' ? 'doc.idTitle' : 'doc.addrTitle')}</h3>
@@ -545,7 +546,7 @@ export function InvestorFlow() {
               <div className="row row--tight">
                 <input type="file" accept=".pdf,.jpg,.jpeg,.png" aria-label={t('doc.choose', { title: t(kind === 'id' ? 'doc.idTitle' : 'doc.addrTitle') })} onChange={(e) => onFileChange(kind, e)} />
               </div>
-              <button className="ghost" onClick={() => uploadSample(kind)}>{t('doc.useSample')}</button>
+              <button className="ghost" onClick={() => uploadSample(kind)} disabled={!!uploading}>{t('doc.useSample')}</button>
               <p className="err" role="alert">{docErrors[kind]}</p>
             </div>
           );
