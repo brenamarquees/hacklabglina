@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { api, ApiError } from '../../lib/api';
@@ -97,11 +97,43 @@ function Field({
   );
 }
 
+// Uma fala da Lina na conversa: pergunta, motivo e os campos dentro do próprio balão.
+function Turn({ title, say, note, children }: { title: string; say: string; note?: string; children: ReactNode }) {
+  return (
+    <div className="turn">
+      <img className="turn__avatar" src={LINA_FACE} alt="" width={44} height={44} />
+      <section className="turn__bubble" aria-labelledby="turn-title">
+        <h1 tabIndex={-1} id="turn-title" className="sr-only">{title}</h1>
+        <p className="turn__say">{say}</p>
+        {note && <p className="turn__note">{note}</p>}
+        {children}
+      </section>
+    </div>
+  );
+}
+
+function Typing() {
+  const { t } = useTranslation();
+  return (
+    <div className="turn" aria-live="polite">
+      <img className="turn__avatar" src={LINA_FACE} alt="" width={44} height={44} />
+      <div className="turn__typing" role="status" aria-label={t('chat.typing')}>
+        <i />
+        <i />
+        <i />
+      </div>
+    </div>
+  );
+}
+
 export function InvestorFlow() {
   const { t } = useTranslation();
   const [app, setApp] = useState<Application | null>(null);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [step, setStep] = useState(0);
+  const [part, setPart] = useState(0); // subparte da etapa (etapas 1 e 5 têm duas falas)
+  const [typing, setTyping] = useState(false);
+  const firstTurn = useRef(true);
   const [draft, setDraft] = useState<ApplicationData>(emptyData());
   const [cf, setCf] = useState({ id: false, addr: false });
   const [selectedProfile, setSelectedProfile] = useState<string | null>(null);
@@ -148,15 +180,29 @@ export function InvestorFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Na conversa, leva a pessoa até a pergunta atual quando a etapa muda.
+  // A Lina "digita" por um instante antes de cada nova pergunta (não na primeira tela
+  // e não para quem pediu menos animação ao sistema).
+  useLayoutEffect(() => {
+    if (firstTurn.current) {
+      firstTurn.current = false;
+      return;
+    }
+    if (step < 1 || step > 6) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setTyping(true);
+    const id = window.setTimeout(() => setTyping(false), 550);
+    return () => window.clearTimeout(id);
+  }, [step, part]);
+
+  // Leva a pessoa até a pergunta atual.
   useEffect(() => {
-    if (step < 2 || step > 6) return;
-    const el = document.querySelector('.composer');
+    if (typing || step < 1 || step > 6) return;
+    const el = document.querySelector('.turn:last-of-type');
     if (!el) return;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const y = el.getBoundingClientRect().top + window.scrollY - 160;
+    const y = el.getBoundingClientRect().top + window.scrollY - 140;
     window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
-  }, [step]);
+  }, [step, part, typing]);
 
   function updateDraft(patch: Partial<ApplicationData>) {
     setDraft((d) => ({ ...d, ...patch }));
@@ -172,7 +218,8 @@ export function InvestorFlow() {
     setApp(d.application);
   }
 
-  async function goTo(n: number) {
+  async function goTo(n: number, p = 0) {
+    setPart(p);
     setStep(n);
     if (app) await patch({ step: n });
   }
@@ -341,118 +388,127 @@ export function InvestorFlow() {
     return <p className="muted">{t('steps.0')}…</p>;
   }
 
-  // Conversa: respostas anteriores viram balões da pessoa, com "Alterar".
-  const summaries: Record<number, string> = {
-    1: [draft.nome, draft.cpf, formatDate(draft.nasc), draft.email].filter(Boolean).join(' · '),
-    2: draft.rua ? `${draft.rua}, ${draft.num} · ${draft.cep}` : '',
-    3: [
-      lastDoc('id') ? `${t('docType.id')} v${lastDoc('id')!.version} ${lastDoc('id')!.classification.fail ? '✕' : '✓'}` : '',
-      lastDoc('addr') ? `${t('docType.addr')} v${lastDoc('addr')!.version} ${lastDoc('addr')!.classification.fail ? '✕' : '✓'}` : '',
-    ].filter(Boolean).join(' · '),
-    4: t('chat.a4'),
-    5: [draft.fiscal, draft.origem].filter(Boolean).join(' · '),
-  };
+  // Conversa: cada resposta dada vira um balão da pessoa, com "Alterar".
+  const quizLabel = draft.quiz ? t(`decl.quiz${draft.quiz.toUpperCase()}`) : '';
+  type Past = { key: string; q: string; a: string; at: [number, number] | null; order: number };
+  const docSummary = [
+    lastDoc('id') ? `${t('docType.id')} v${lastDoc('id')!.version} ${lastDoc('id')!.classification.fail ? '✕' : '✓'}` : '',
+    lastDoc('addr') ? `${t('docType.addr')} v${lastDoc('addr')!.version} ${lastDoc('addr')!.classification.fail ? '✕' : '✓'}` : '',
+  ].filter(Boolean).join(' · ');
+  const allPast: Past[] = [
+    { key: '0', q: t('chat.q0'), a: app?.profile ? `${app.profile} · ${t(`profile.${app.profile}.title`)}` : '', at: null, order: 0 },
+    { key: '1a', q: t('chat.q1a'), a: [draft.nome, draft.cpf].filter(Boolean).join(' · '), at: [1, 0], order: 10 },
+    { key: '1b', q: t('chat.q1b'), a: [formatDate(draft.nasc), draft.email].filter((x) => x && x !== '—').join(' · '), at: [1, 1], order: 11 },
+    { key: '2', q: t('chat.q2'), a: draft.rua ? `${draft.rua}, ${draft.num} · ${draft.cep}` : '', at: [2, 0], order: 20 },
+    { key: '3', q: t('chat.q3'), a: docSummary, at: [3, 0], order: 30 },
+    { key: '4', q: t('chat.q4'), a: t('chat.a4'), at: [4, 0], order: 40 },
+    { key: '5a', q: t('chat.q5a'), a: [draft.fiscal, draft.origem].filter(Boolean).join(' · '), at: [5, 0], order: 50 },
+    { key: '5b', q: t('chat.q5b'), a: quizLabel ? `${t('chat.a5b')} · ${quizLabel}` : t('chat.a5b'), at: [5, 1], order: 51 },
+  ];
+  const nowOrder = step * 10 + part;
+  const past = allPast.filter((x) => x.order < nowOrder);
   const history =
-    step > 1 && step < 7 ? (
+    app && step >= 1 && step <= 6 ? (
       <ol className="thread" aria-label={t('chat.history')}>
-        {[1, 2, 3, 4, 5].filter((n) => n < step).map((n) => (
-          <li key={n}>
-            <p className="msg-lina">
+        {past.map((x) => (
+          <li key={x.key}>
+            <div className="thread__lina">
               <img src={LINA_FACE} alt="" width={28} height={28} />
-              <span>{t(`chat.q${n}`)}</span>
-            </p>
+              <p>{x.q}</p>
+            </div>
             <div className="msg-user">
-              <span>{summaries[n] || '—'}</span>
-              <button type="button" className="msg-edit" onClick={() => goTo(n)} aria-label={`${t('common.change')}: ${t(`steps.${n}`)}`}>
-                {t('common.change')}
-              </button>
+              <span>{x.a || '—'}</span>
+              {x.at && (
+                <button type="button" className="msg-edit" onClick={() => goTo(x.at![0], x.at![1])} aria-label={`${t('common.change')}: ${x.q}`}>
+                  {t('common.change')}
+                </button>
+              )}
             </div>
           </li>
         ))}
       </ol>
     ) : null;
 
-  // Sem aplicação (ou reiniciada): etapa 0 — escolha de perfil.
+  // Sem aplicação (ou reiniciada): etapa 0 — a Lina se apresenta e oferece os perfis como respostas rápidas.
   if (!app) {
     return (
-      <>
-        <Lina mood="ola">{t('invest.lina.ola')}</Lina>
-        <h1 tabIndex={-1}>{t('invest.title0')}</h1>
-        <p>{t('invest.subtitle0')}</p>
-        <p className="lbl">{t('invest.chooseProfile')}</p>
-        {profiles.map((p) => (
-          <label className="opt" key={p.code}>
-            <input type="radio" name="prof" value={p.code} checked={selectedProfile === p.code} onChange={() => setSelectedProfile(p.code)} />
-            <span>
-              <b>
-                {p.code} · {t(`profile.${p.code}.title`)}
-              </b>
-              <br />
-              <span className="why">{t(`profile.${p.code}.desc`)}</span>
-            </span>
-          </label>
-        ))}
-        <div className="row">
-          <button className="btn" disabled={!selectedProfile || busy} onClick={() => selectedProfile && createApp(selectedProfile)}>
-            {t('invest.start')}
-          </button>
-        </div>
-      </>
+      <div className="chat">
+        <Turn title={t('invest.title0')} say={t('chat.hello')} note={t('invest.subtitle0')}>
+          <p className="turn__ask">{t('chat.q0')}</p>
+          <div className="quick">
+            {profiles.map((p) => (
+              <button key={p.code} type="button" disabled={busy} onClick={() => createApp(p.code)}>
+                <b>{p.code} · {t(`profile.${p.code}.title`)}</b>
+                <span>{t(`profile.${p.code}.desc`)}</span>
+              </button>
+            ))}
+          </div>
+        </Turn>
+      </div>
     );
   }
 
   // ---------- etapa 1: dados pessoais ----------
   if (step === 1) {
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood="explicando">{t('invest.lina.explicando')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title1')}</h1>
-        <Field id="nome" label={t('field.nome')} why={t('field.nomeWhy')} value={draft.nome} error={errors.nome || null} onChange={(v) => { updateDraft({ nome: v }); clearError('nome'); }} />
-        <Field id="cpf" label={t('field.cpf')} why={t('field.cpfWhy')} value={draft.cpf} error={errors.cpf || null} inputMode="numeric" maxLength={14} onChange={(v) => { updateDraft({ cpf: maskCPF(v) }); clearError('cpf'); }} />
-        <Field id="nasc" label={t('field.nasc')} why={t('field.nascWhy')} value={draft.nasc} error={errors.nasc || null} type="date" onChange={(v) => { updateDraft({ nasc: v }); clearError('nasc'); }} />
-        <Field id="email" label={t('field.email')} why={t('field.emailWhy')} value={draft.email} error={errors.email || null} onChange={(v) => { updateDraft({ email: v }); clearError('email'); }} />
-        <div className="row">
-          <button className="ghost" onClick={() => goTo(0)}>{t('common.back')}</button>
-          <button className="btn" onClick={async () => { if (validateStepFields(['nome', 'cpf', 'nasc', 'email'])) { await patch({ data: { nome: draft.nome, cpf: draft.cpf, nasc: draft.nasc, email: draft.email } }); await goTo(2); } }}>{t('common.continue')}</button>
-        </div>
-        </section>
-      </>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title1')} say={t(part === 0 ? 'chat.q1a' : 'chat.q1b')} note={t('invest.lina.explicando')}>
+        {part === 0 ? (
+          <>
+            <Field id="nome" label={t('field.nome')} why={t('field.nomeWhy')} value={draft.nome} error={errors.nome || null} onChange={(v) => { updateDraft({ nome: v }); clearError('nome'); }} />
+            <Field id="cpf" label={t('field.cpf')} why={t('field.cpfWhy')} value={draft.cpf} error={errors.cpf || null} inputMode="numeric" maxLength={14} onChange={(v) => { updateDraft({ cpf: maskCPF(v) }); clearError('cpf'); }} />
+            <div className="row">
+              <button className="btn" onClick={async () => { if (validateStepFields(['nome', 'cpf'])) { await patch({ data: { nome: draft.nome, cpf: draft.cpf } }); setPart(1); } }}>{t('common.continue')}</button>
+            </div>
+          </>
+        ) : (
+          <>
+            <Field id="nasc" label={t('field.nasc')} why={t('field.nascWhy')} value={draft.nasc} error={errors.nasc || null} type="date" onChange={(v) => { updateDraft({ nasc: v }); clearError('nasc'); }} />
+            <Field id="email" label={t('field.email')} why={t('field.emailWhy')} value={draft.email} error={errors.email || null} onChange={(v) => { updateDraft({ email: v }); clearError('email'); }} />
+            <div className="row">
+              <button className="ghost" onClick={() => setPart(0)}>{t('common.back')}</button>
+              <button className="btn" onClick={async () => { if (validateStepFields(['nasc', 'email'])) { await patch({ data: { nasc: draft.nasc, email: draft.email } }); await goTo(2); } }}>{t('common.continue')}</button>
+            </div>
+          </>
+        )}
+        </Turn>
+        )}
+      </div>
     );
   }
 
   // ---------- etapa 2: endereço ----------
   if (step === 2) {
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood="explicando">{t('invest.lina.endereco')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title2')}</h1>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title2')} say={t('chat.q2')} note={t('invest.lina.endereco')}>
         <Field id="cep" label={t('field.cep')} why={t('field.cepWhy')} value={draft.cep} error={errors.cep || null} inputMode="numeric" maxLength={9} onChange={(v) => { updateDraft({ cep: maskCEP(v) }); clearError('cep'); }} />
         <Field id="rua" label={t('field.rua')} why={t('field.ruaWhy')} value={draft.rua} error={errors.rua || null} onChange={(v) => { updateDraft({ rua: v }); clearError('rua'); }} />
         <Field id="num" label={t('field.num')} why={t('field.numWhy')} value={draft.num} error={errors.num || null} onChange={(v) => { updateDraft({ num: v }); clearError('num'); }} />
         <div className="row">
-          <button className="ghost" onClick={() => goTo(1)}>{t('common.back')}</button>
+          <button className="ghost" onClick={() => goTo(1, 1)}>{t('common.back')}</button>
           <button className="btn" onClick={async () => { if (validateStepFields(['cep', 'rua', 'num'])) { await patch({ data: { cep: draft.cep, rua: draft.rua, num: draft.num } }); await goTo(3); } }}>{t('common.continue')}</button>
         </div>
-        </section>
-      </>
+        </Turn>
+        )}
+      </div>
     );
   }
 
   // ---------- etapa 3: documentos ----------
   if (step === 3) {
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood="prancheta">{t('invest.lina.prancheta')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title3')}</h1>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title3')} say={t('chat.q3')} note={t('invest.lina.prancheta')}>
         {(['id', 'addr'] as const).map((kind) => {
           const d = lastDoc(kind);
           return (
@@ -484,20 +540,20 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(2)}>{t('common.back')}</button>
           <button className="btn" onClick={docsContinue} disabled={!!uploading}>{uploading ? t('doc.reading') : t('common.continue')}</button>
         </div>
-        </section>
-      </>
+        </Turn>
+        )}
+      </div>
     );
   }
 
   // ---------- etapa 4: conferir leitura ----------
   if (step === 4) {
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood={adBad ? 'alerta' : 'pensando'}>{adBad ? t('invest.lina.alerta') : t('invest.lina.pensando')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title4')}</h1>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title4')} say={t('chat.q4')} note={adBad ? t('invest.lina.alerta') : t('invest.lina.pensando')}>
         {adBad && (
           <div className="card">
             <h3>
@@ -538,20 +594,22 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(3)}>{t('common.back')}</button>
           <button className="btn" onClick={cfContinue}>{t('common.continue')}</button>
         </div>
-        </section>
-      </>
+        </Turn>
+        )}
+      </div>
     );
   }
 
   // ---------- etapa 5: declarações ----------
   if (step === 5) {
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood="cofrinho">{t('invest.lina.cofrinho')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title5')}</h1>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title5')} say={t(part === 0 ? 'chat.q5a' : 'chat.q5b')} note={t('invest.lina.cofrinho')}>
+        {part === 0 ? (
+          <>
         <div className="f">
           <label htmlFor="fiscal">{t('decl.fiscal')}</label>
           <p className="why">{t('decl.fiscalWhy')}</p>
@@ -574,6 +632,19 @@ export function InvestorFlow() {
           </select>
           <p className="err" role="alert">{errors.origem}</p>
         </div>
+            <div className="row">
+              <button className="ghost" onClick={() => goTo(4)}>{t('common.back')}</button>
+              <button className="btn" onClick={async () => {
+                const next = { fiscal: draft.fiscal ? null : t('decl.errFiscal'), origem: draft.origem ? null : t('decl.errOrigem') };
+                setErrors(next);
+                if (next.fiscal || next.origem) return;
+                await patch({ data: { fiscal: draft.fiscal, origem: draft.origem } });
+                setPart(1);
+              }}>{t('common.continue')}</button>
+            </div>
+          </>
+        ) : (
+          <>
         <div className="card">
           <h3>{t('decl.what')}</h3>
           <ul>
@@ -601,12 +672,15 @@ export function InvestorFlow() {
           ))}
           <p className="err" role="alert">{errors.quiz}</p>
         </fieldset>
-        <div className="row">
-          <button className="ghost" onClick={() => goTo(4)}>{t('common.back')}</button>
-          <button className="btn" onClick={dcContinue}>{t('common.continue')}</button>
-        </div>
-        </section>
-      </>
+            <div className="row">
+              <button className="ghost" onClick={() => setPart(0)}>{t('common.back')}</button>
+              <button className="btn" onClick={dcContinue}>{t('common.continue')}</button>
+            </div>
+          </>
+        )}
+        </Turn>
+        )}
+      </div>
     );
   }
 
@@ -615,8 +689,8 @@ export function InvestorFlow() {
     const rows: [string, string, number][] = [
       [t('review.nome'), draft.nome, 1],
       [t('review.cpf'), draft.cpf, 1],
-      [t('review.nasc'), formatDate(draft.nasc), 1],
-      [t('review.email'), draft.email, 1],
+      [t('review.nasc'), formatDate(draft.nasc), 1.1],
+      [t('review.email'), draft.email, 1.1],
       [t('review.endereco'), `${draft.rua}, ${draft.num} · ${draft.cep}`, 2],
       [t('review.identidade'), lastDoc('id')?.fileName || '—', 3],
       [t('review.comprovante'), lastDoc('addr')?.fileName || '—', 3],
@@ -624,12 +698,11 @@ export function InvestorFlow() {
       [t('review.origem'), draft.origem, 5],
     ];
     return (
-      <>
+      <div className="chat">
         <Progress step={step} />
         {history}
-        <Lina mood="prancheta">{t('invest.lina.revisar')}</Lina>
-        <section className="composer">
-        <h1 tabIndex={-1}>{t('invest.title6')}</h1>
+        {typing ? <Typing /> : (
+        <Turn title={t('invest.title6')} say={t('chat.q6')} note={t('invest.lina.revisar')}>
         <div className="scroll">
           <table>
             <tbody>
@@ -638,7 +711,7 @@ export function InvestorFlow() {
                   <th scope="row">{label}</th>
                   <td>{value}</td>
                   <td>
-                    <button className="lk" onClick={() => goTo(target)} aria-label={`${t('common.change')} ${label}`}>
+                    <button className="lk" onClick={() => goTo(Math.floor(target), Math.round((target % 1) * 10))} aria-label={`${t('common.change')} ${label}`}>
                       {t('common.change')}
                     </button>
                   </td>
@@ -651,11 +724,12 @@ export function InvestorFlow() {
           <p className="err">{Object.values(errors).filter(Boolean).join(' ')}</p>
         )}
         <div className="row">
-          <button className="ghost" onClick={() => goTo(5)}>{t('common.back')}</button>
+          <button className="ghost" onClick={() => goTo(5, 1)}>{t('common.back')}</button>
           <button className="btn" onClick={submit} disabled={busy}>{t('review.send')}</button>
         </div>
-        </section>
-      </>
+        </Turn>
+        )}
+      </div>
     );
   }
 
