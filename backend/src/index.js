@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
-import { ensureSeed } from './seed.js';
+import { ensureSeed, ensureDemoCases } from './seed.js';
 import authRoutes from './routes/auth.routes.js';
 import onboardingRoutes from './routes/onboarding.routes.js';
 import analystRoutes from './routes/analyst.routes.js';
@@ -41,6 +41,7 @@ app.use((err, _req, res, _next) => {
 });
 
 ensureSeed();
+ensureDemoCases();
 
 app.listen(config.port, () => {
   console.log(`✓ API Glina Onboarding — http://localhost:${config.port}`);
