@@ -242,7 +242,7 @@ export function InvestorFlow() {
     if (!app) return;
     const ok = cf.id && cf.addr && idOk && adOk;
     if (!ok) {
-      setErrors({ cf: t('doc.confirmError') });
+      setErrors({ cf: adBad ? t('doc.confirmResendFirst') : t('doc.confirmError') });
       return;
     }
     await patch({ confirmations: cf });
@@ -443,7 +443,10 @@ export function InvestorFlow() {
               disabled={!enabled}
               onChange={(e) => setCf((c) => (k === 'id' ? { ...c, id: e.target.checked } : { ...c, addr: e.target.checked }))}
             />
-            <span>{label as string}</span>
+            <span>
+              {label as string}
+              {!enabled && <span className="why" style={{ display: 'block', marginTop: 4 }}>{t('doc.confirmLocked')}</span>}
+            </span>
           </label>
         ))}
         <p className="err" role="alert">{errors.cf}</p>
