@@ -32,9 +32,12 @@ export default {
   },
 
   counters: {
-    auto: 'checked automatically',
-    warn: 'mismatches to review',
-    human: 'decisions for a person',
+    auto_one: 'checked automatically',
+    auto_other: 'checked automatically',
+    warn_one: 'mismatch to review',
+    warn_other: 'mismatches to review',
+    human_one: 'decision for a person',
+    human_other: 'decisions for a person',
   },
 
   chat: {

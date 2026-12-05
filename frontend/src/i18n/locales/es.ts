@@ -32,9 +32,12 @@ export default {
   },
 
   counters: {
-    auto: 'revisados automáticamente',
-    warn: 'divergencias por revisar',
-    human: 'decisiones de una persona',
+    auto_one: 'revisado automáticamente',
+    auto_other: 'revisados automáticamente',
+    warn_one: 'divergencia por revisar',
+    warn_other: 'divergencias por revisar',
+    human_one: 'decisión de una persona',
+    human_other: 'decisiones de una persona',
   },
 
   chat: {
