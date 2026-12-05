@@ -50,7 +50,7 @@ export default {
     history: 'Tus respuestas hasta ahora',
     q1: '¿Quién eres?',
     q2: '¿Dónde vives?',
-    q3: '¿Me envías tus documentos?',
+    q3: '¿Me envías tus documentos? La identidad confirma quién eres, y el comprobante confirma dónde vives.',
     q4: '¿Revisas lo que leí?',
     q5: '¿De dónde viene el dinero y dónde pagas impuestos?',
     a4: 'Confirmé las lecturas de los documentos.',
@@ -186,7 +186,7 @@ export default {
 
   decl: {
     fiscal: '¿Dónde pagas impuestos?',
-    fiscalWhy: 'Las reglas de inversión en el exterior cambian según tu residencia fiscal.',
+    fiscalWhy: 'Es el país donde declaras el impuesto sobre la renta. Si solo declaras en Brasil, elige “Solo en Brasil”. Las reglas de la inversión cambian según ese país.',
     fiscalOpt1: 'Solo en Brasil',
     fiscalOpt2: 'También en otro país',
     origem: '¿De dónde viene el dinero?',

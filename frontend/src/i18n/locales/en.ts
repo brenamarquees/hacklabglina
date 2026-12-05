@@ -50,7 +50,7 @@ export default {
     history: 'Your answers so far',
     q1: 'Who are you?',
     q2: 'Where do you live?',
-    q3: 'Can you send me your documents?',
+    q3: 'Can you send me your documents? Your ID confirms who you are, and the proof of address confirms where you live.',
     q4: 'Can you check what I read?',
     q5: 'Where does the money come from, and where do you pay taxes?',
     a4: 'I confirmed the document readings.',
@@ -186,7 +186,7 @@ export default {
 
   decl: {
     fiscal: 'Where do you pay taxes?',
-    fiscalWhy: 'Offshore investment rules depend on your tax residence.',
+    fiscalWhy: 'It is the country where you file your income tax. If you only file in Brazil, choose “Only in Brazil”. Investment rules depend on that country.',
     fiscalOpt1: 'Only in Brazil',
     fiscalOpt2: 'Also in another country',
     origem: 'Where does the money come from?',

@@ -50,7 +50,7 @@ export default {
     history: 'Suas respostas até aqui',
     q1: 'Quem é você?',
     q2: 'Onde você mora?',
-    q3: 'Pode me enviar seus documentos?',
+    q3: 'Pode me enviar seus documentos? A identidade confirma quem você é, e o comprovante confirma onde você mora.',
     q4: 'Confere o que eu li?',
     q5: 'De onde vem o dinheiro e onde você paga impostos?',
     a4: 'Confirmei as leituras dos documentos.',
@@ -186,7 +186,7 @@ export default {
 
   decl: {
     fiscal: 'Onde você paga impostos?',
-    fiscalWhy: 'Regras de investimento no exterior mudam conforme a residência fiscal.',
+    fiscalWhy: 'É o país onde você declara imposto de renda. Se você só declara no Brasil, escolha “Só no Brasil”. As regras do investimento mudam conforme esse país.',
     fiscalOpt1: 'Só no Brasil',
     fiscalOpt2: 'Também em outro país',
     origem: 'De onde vem o dinheiro?',
