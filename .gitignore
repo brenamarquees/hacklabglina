@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build output
+frontend/dist/
+dist/
+
+# Backend runtime data (SQLite database and uploaded documents)
+backend/data/
+backend/uploads/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local temp
+.tmp-*
+
+# Ferramentas locais / lixo de compactação
+.claude/
+__MACOSX/
