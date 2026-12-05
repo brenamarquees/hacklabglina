@@ -9,8 +9,8 @@ export function StateTimeline({ state }: { state: string }) {
   const { t } = useTranslation();
   return (
     <div className="tl" aria-label={t('state.' + stateKey(state))}>
-      {STATES.map((s) => (
-        <span key={s} className="chip" aria-current={s === state ? 'step' : undefined}>
+      {STATES.map((s, i) => (
+        <span key={s} className="chip" data-done={i < STATES.indexOf(state) ? 'true' : undefined} aria-current={s === state ? 'step' : undefined}>
           {t('state.' + stateKey(s))}
         </span>
       ))}
@@ -51,7 +51,7 @@ export function ChecksTable({ checks, variant }: { checks: Check[]; variant: 'in
                     {c.automatic ? (
                       c.ok ? <Chip kind="ok" icon="✓">{t('chip.autoOK')}</Chip> : <Chip kind="warn" icon="!">{t('chip.divergence')}</Chip>
                     ) : (
-                      <Chip kind="info" icon="●">{t('chip.human')}</Chip>
+                      <Chip kind="human" icon="●">{t('chip.human')}</Chip>
                     )}
                   </td>
                   <td>{ev}</td>
@@ -65,7 +65,7 @@ export function ChecksTable({ checks, variant }: { checks: Check[]; variant: 'in
                   {c.automatic ? (
                     c.ok ? <Chip kind="ok" icon="✓">{t('chip.autoOK')}</Chip> : <Chip kind="warn" icon="!">{t('chip.review')}</Chip>
                   ) : (
-                    <Chip kind="info" icon="●">{t('chip.human')}</Chip>
+                    <Chip kind="human" icon="●">{t('chip.human')}</Chip>
                   )}
                 </td>
               </tr>

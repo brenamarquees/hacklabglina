@@ -32,19 +32,20 @@ export function Shell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const wide = user?.role === 'analista';
+  const flow = user?.role === 'investidor';
 
   return (
     <>
       <header className="topbar">
         <div className="brand">
           <img src={LINA.rosto} alt="" />
-          <span>Lina · Onboarding</span>
+          <span>Lina <small>onboarding</small></span>
         </div>
         <div className="topbar__actions">
           <Switchers />
           {user && (
             <>
-              <span className="muted">
+              <span className="whoami">
                 {user.name} · {t(user.role === 'analista' ? 'nav.analyst' : 'nav.investor')}
               </span>
               <button
@@ -60,12 +61,17 @@ export function Shell({ children }: { children: ReactNode }) {
           )}
         </div>
       </header>
-      <div className="fict">🔒 {t('app.fict')}</div>
-      <main className={wide ? 'wide' : ''}>{children}</main>
+      <div className="fict"><span>🔒 {t('app.fict')}</span></div>
+      {flow ? (
+        <div className="flow-layout">
+          <aside className="flow-aside" id="flow-aside" aria-label={t('stepsNav.label')} />
+          <main>{children}</main>
+        </div>
+      ) : (
+        <main className={wide ? 'wide' : ''}>{children}</main>
+      )}
       <footer>
-        <p className="why" style={{ maxWidth: 980, margin: '0 auto 32px', padding: '0 16px' }}>
-          {t('footer')}
-        </p>
+        <p className="why">{t('footer')}</p>
       </footer>
     </>
   );
