@@ -79,9 +79,9 @@ export function AnalystCaseDetail() {
       <StateTimeline state={app.state} />
 
       <div className="counters">
-        <div className="counter auto"><b>{nAuto}</b><span>{t('counters.auto')}</span></div>
-        <div className="counter warn"><b>{nWarn}</b><span>{t('counters.warn')}</span></div>
-        <div className="counter human"><b>{nHuman}</b><span>{t('counters.human')}</span></div>
+        <div className="counter auto"><b>{nAuto}</b><span>{t('counters.auto', { count: nAuto })}</span></div>
+        <div className="counter warn"><b>{nWarn}</b><span>{t('counters.warn', { count: nWarn })}</span></div>
+        <div className="counter human"><b>{nHuman}</b><span>{t('counters.human', { count: nHuman })}</span></div>
       </div>
 
       <div className="case-grid">
