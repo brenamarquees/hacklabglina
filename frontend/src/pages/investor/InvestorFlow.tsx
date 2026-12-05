@@ -7,6 +7,9 @@ import type { AppDocument, Application, ApplicationData, Profile } from '../../t
 import { Lina } from '../../components/Lina';
 import { Chip } from '../../components/Chip';
 import { ChecksTable, StateTimeline, EventLog } from '../../components/common';
+import linaImages from '../../assets/lina.json';
+
+const LINA_FACE = (linaImages as Record<string, string>).rosto;
 
 const norm = (s: string) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
 
@@ -144,6 +147,16 @@ export function InvestorFlow() {
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Na conversa, leva a pessoa até a pergunta atual quando a etapa muda.
+  useEffect(() => {
+    if (step < 2 || step > 6) return;
+    const el = document.querySelector('.composer');
+    if (!el) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const y = el.getBoundingClientRect().top + window.scrollY - 160;
+    window.scrollTo({ top: Math.max(0, y), behavior: reduce ? 'auto' : 'smooth' });
+  }, [step]);
 
   function updateDraft(patch: Partial<ApplicationData>) {
     setDraft((d) => ({ ...d, ...patch }));
@@ -328,6 +341,37 @@ export function InvestorFlow() {
     return <p className="muted">{t('steps.0')}…</p>;
   }
 
+  // Conversa: respostas anteriores viram balões da pessoa, com "Alterar".
+  const summaries: Record<number, string> = {
+    1: [draft.nome, draft.cpf, formatDate(draft.nasc), draft.email].filter(Boolean).join(' · '),
+    2: draft.rua ? `${draft.rua}, ${draft.num} · ${draft.cep}` : '',
+    3: [
+      lastDoc('id') ? `${t('docType.id')} v${lastDoc('id')!.version} ${lastDoc('id')!.classification.fail ? '✕' : '✓'}` : '',
+      lastDoc('addr') ? `${t('docType.addr')} v${lastDoc('addr')!.version} ${lastDoc('addr')!.classification.fail ? '✕' : '✓'}` : '',
+    ].filter(Boolean).join(' · '),
+    4: t('chat.a4'),
+    5: [draft.fiscal, draft.origem].filter(Boolean).join(' · '),
+  };
+  const history =
+    step > 1 && step < 7 ? (
+      <ol className="thread" aria-label={t('chat.history')}>
+        {[1, 2, 3, 4, 5].filter((n) => n < step).map((n) => (
+          <li key={n}>
+            <p className="msg-lina">
+              <img src={LINA_FACE} alt="" width={28} height={28} />
+              <span>{t(`chat.q${n}`)}</span>
+            </p>
+            <div className="msg-user">
+              <span>{summaries[n] || '—'}</span>
+              <button type="button" className="msg-edit" onClick={() => goTo(n)} aria-label={`${t('common.change')}: ${t(`steps.${n}`)}`}>
+                {t('common.change')}
+              </button>
+            </div>
+          </li>
+        ))}
+      </ol>
+    ) : null;
+
   // Sem aplicação (ou reiniciada): etapa 0 — escolha de perfil.
   if (!app) {
     return (
@@ -362,7 +406,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood="explicando">{t('invest.lina.explicando')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title1')}</h1>
         <Field id="nome" label={t('field.nome')} why={t('field.nomeWhy')} value={draft.nome} error={errors.nome || null} onChange={(v) => { updateDraft({ nome: v }); clearError('nome'); }} />
         <Field id="cpf" label={t('field.cpf')} why={t('field.cpfWhy')} value={draft.cpf} error={errors.cpf || null} inputMode="numeric" maxLength={14} onChange={(v) => { updateDraft({ cpf: maskCPF(v) }); clearError('cpf'); }} />
@@ -372,6 +418,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(0)}>{t('common.back')}</button>
           <button className="btn" onClick={async () => { if (validateStepFields(['nome', 'cpf', 'nasc', 'email'])) { await patch({ data: { nome: draft.nome, cpf: draft.cpf, nasc: draft.nasc, email: draft.email } }); await goTo(2); } }}>{t('common.continue')}</button>
         </div>
+        </section>
       </>
     );
   }
@@ -381,7 +428,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood="explicando">{t('invest.lina.endereco')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title2')}</h1>
         <Field id="cep" label={t('field.cep')} why={t('field.cepWhy')} value={draft.cep} error={errors.cep || null} inputMode="numeric" maxLength={9} onChange={(v) => { updateDraft({ cep: maskCEP(v) }); clearError('cep'); }} />
         <Field id="rua" label={t('field.rua')} why={t('field.ruaWhy')} value={draft.rua} error={errors.rua || null} onChange={(v) => { updateDraft({ rua: v }); clearError('rua'); }} />
@@ -390,6 +439,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(1)}>{t('common.back')}</button>
           <button className="btn" onClick={async () => { if (validateStepFields(['cep', 'rua', 'num'])) { await patch({ data: { cep: draft.cep, rua: draft.rua, num: draft.num } }); await goTo(3); } }}>{t('common.continue')}</button>
         </div>
+        </section>
       </>
     );
   }
@@ -399,7 +449,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood="prancheta">{t('invest.lina.prancheta')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title3')}</h1>
         {(['id', 'addr'] as const).map((kind) => {
           const d = lastDoc(kind);
@@ -432,6 +484,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(2)}>{t('common.back')}</button>
           <button className="btn" onClick={docsContinue} disabled={!!uploading}>{uploading ? t('doc.reading') : t('common.continue')}</button>
         </div>
+        </section>
       </>
     );
   }
@@ -441,7 +494,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood={adBad ? 'alerta' : 'pensando'}>{adBad ? t('invest.lina.alerta') : t('invest.lina.pensando')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title4')}</h1>
         {adBad && (
           <div className="card">
@@ -483,6 +538,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(3)}>{t('common.back')}</button>
           <button className="btn" onClick={cfContinue}>{t('common.continue')}</button>
         </div>
+        </section>
       </>
     );
   }
@@ -492,7 +548,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood="cofrinho">{t('invest.lina.cofrinho')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title5')}</h1>
         <div className="f">
           <label htmlFor="fiscal">{t('decl.fiscal')}</label>
@@ -547,6 +605,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(4)}>{t('common.back')}</button>
           <button className="btn" onClick={dcContinue}>{t('common.continue')}</button>
         </div>
+        </section>
       </>
     );
   }
@@ -567,7 +626,9 @@ export function InvestorFlow() {
     return (
       <>
         <Progress step={step} />
+        {history}
         <Lina mood="prancheta">{t('invest.lina.revisar')}</Lina>
+        <section className="composer">
         <h1 tabIndex={-1}>{t('invest.title6')}</h1>
         <div className="scroll">
           <table>
@@ -593,6 +654,7 @@ export function InvestorFlow() {
           <button className="ghost" onClick={() => goTo(5)}>{t('common.back')}</button>
           <button className="btn" onClick={submit} disabled={busy}>{t('review.send')}</button>
         </div>
+        </section>
       </>
     );
   }
