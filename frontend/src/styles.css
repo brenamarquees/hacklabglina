@@ -312,3 +312,27 @@ legend.lbl { padding: 0 6px; }
 td .chip.bad { white-space: normal; }
 @media (max-width: 700px) { .scroll table { min-width: 620px; } .counter span { overflow-wrap: anywhere; hyphens: auto; } }
 @media (max-width: 900px) { .flow-layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* --- Conversa (formulário conversacional) --- */
+.thread { list-style: none; margin: 18px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.thread li { display: flex; flex-direction: column; gap: 6px; }
+.msg-lina { display: flex; align-items: center; gap: 8px; margin: 0; font: 400 15px/1.4 'Newsreader', Georgia, serif; color: var(--mut); }
+.msg-lina img { border-radius: 50%; background: var(--surf-2); object-fit: cover; flex: none; }
+.msg-user {
+  align-self: flex-end; max-width: min(88%, 520px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; justify-content: flex-end;
+  background: var(--ink); color: var(--pri-ink); border-radius: 18px 18px 4px 18px; padding: 10px 16px; font-size: 14.5px; line-height: 1.45;
+}
+.msg-edit { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 0; color: color-mix(in srgb, var(--pri-ink) 70%, transparent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.msg-edit:hover { color: var(--pri-ink); }
+.composer {
+  background: var(--surf); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 6px 22px 22px; margin: 0 0 8px 90px; box-shadow: var(--shadow);
+}
+.composer > h1 { font-size: 22px; font-weight: 500; letter-spacing: -.01em; margin: 16px 0 14px; }
+.composer .card { box-shadow: none; background: color-mix(in srgb, var(--surf) 60%, var(--surf-2)); }
+.composer .scroll { box-shadow: none; }
+.lina { margin-bottom: 10px; }
+@media (max-width: 640px) {
+  .composer { margin-left: 0; padding: 4px 16px 18px; }
+  .msg-user { max-width: 94%; }
+}
